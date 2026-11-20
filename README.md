@@ -24,3 +24,7 @@ We design and build the database backend of an e-commerce platform using four st
 ## Setup
 
 TBD
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for our branch and pull request workflow.
