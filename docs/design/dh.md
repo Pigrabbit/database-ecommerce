@@ -317,4 +317,7 @@ Solid = in the request, dashed = background.
 
 ## Open questions
 
-Anything you weren't sure about and want to discuss on 11/23.
+1. Task 4 "available in blue or size large": does "available" mean in stock? If yes, the query needs MongoDB (options) and then MySQL (stock).
+2. Product listing price: browse and search read only MongoDB, but price lives in MySQL. Copy price into the MongoDB product document? (1.5 candidate)
+3. Neo4j: keep `User` and `Category` nodes, or only `Order` and `Product`? (1.10)
+4. 1.3 MongoDB example has `category: "fashion"` only. Add `category_id` to match Shared IDs?
