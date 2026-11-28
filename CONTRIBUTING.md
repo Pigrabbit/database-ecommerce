@@ -20,7 +20,8 @@ Commit messages: short and imperative ("Add ...", "Fix ...").
 - Put `Closes #<issue-number>` in the description.
 - For queries, include the output or a screenshot.
 - One teammate reviews, then the author merges with **Squash and merge** and deletes the branch.
-- If the PR changes a design decision (schema, which DB holds what, IDs), add an entry to the revision log.
+- If the PR changes a design decision (schema, which DB holds what, IDs), add an entry to [`docs/REVISIONS.md`](docs/REVISIONS.md).
+- If you used AI or an outside source for the PR, add an entry to [`docs/CITATIONS.md`](docs/CITATIONS.md).
 
 ## Catching up with `main`
 
