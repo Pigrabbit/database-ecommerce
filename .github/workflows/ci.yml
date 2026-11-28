@@ -26,7 +26,7 @@ jobs:
       - name: Start databases
         run: docker compose up -d
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0  # setup-uv publishes no major tags; bump the full version
         with:
           enable-cache: true
 
