@@ -47,7 +47,3 @@ jobs:
         run: |
           docker compose ps
           docker compose logs --no-color
-
-      - name: Stop databases
-        if: always()
-        run: docker compose down -v

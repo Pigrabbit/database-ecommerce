@@ -23,6 +23,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+      start_period: 120s
+      start_interval: 1s
 
   mongo:
     image: mongo:8.0
@@ -42,6 +44,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+      start_period: 120s
+      start_interval: 1s
 
   redis:
     image: redis:8.8
@@ -59,6 +63,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+      start_period: 120s
+      start_interval: 1s
 
   neo4j:
     image: neo4j:2026.10-community
@@ -79,6 +85,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
+      start_period: 120s
+      start_interval: 1s
 
 volumes:
   mysql-data:
