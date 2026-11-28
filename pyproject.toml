@@ -1,0 +1,23 @@
+[project]
+name = "ecommerce"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "neo4j>=6.4.1",
+    "pymongo>=4.20.2",
+    "pymysql>=1.2.4",
+    "python-dotenv>=1.2.4",
+    "redis>=8.2.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+markers = ["db: needs running databases"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

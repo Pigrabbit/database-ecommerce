@@ -1,0 +1,55 @@
+import os
+from functools import cache
+from pathlib import Path
+
+import pymysql
+import redis
+from dotenv import load_dotenv
+from neo4j import Driver, GraphDatabase
+from pymongo import MongoClient
+from pymongo.database import Database
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+HOST = "127.0.0.1"
+
+
+def env(key: str, default: str) -> str:
+    return os.getenv(key, default)
+
+
+def mysql_conn() -> pymysql.connections.Connection:
+    return pymysql.connect(
+        host=HOST,
+        port=int(env("MYSQL_PORT", "3306")),
+        user=env("MYSQL_USER", "ecom"),
+        password=env("MYSQL_PASSWORD", "ecom"),
+        database=env("MYSQL_DATABASE", "ecommerce"),
+        charset="utf8mb4",
+        cursorclass=pymysql.cursors.DictCursor,
+    )
+
+
+@cache
+def mongo_db() -> Database:
+    client = MongoClient(
+        host=HOST,
+        port=int(env("MONGO_PORT", "27017")),
+        username=env("MONGO_ROOT_USERNAME", "root"),
+        password=env("MONGO_ROOT_PASSWORD", "root"),
+        authSource="admin",
+    )
+    return client[env("MONGO_DATABASE", "ecommerce")]
+
+
+@cache
+def redis_client() -> redis.Redis:
+    return redis.Redis(host=HOST, port=int(env("REDIS_PORT", "6379")), decode_responses=True)
+
+
+@cache
+def neo4j_driver() -> Driver:
+    return GraphDatabase.driver(
+        f"neo4j://{HOST}:{env('NEO4J_BOLT_PORT', '7687')}",
+        auth=("neo4j", env("NEO4J_PASSWORD", "password")),
+    )

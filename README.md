@@ -61,6 +61,126 @@ docker exec ecom-redis redis-cli ping
 docker exec ecom-neo4j cypher-shell -u neo4j -p password "RETURN 1;"
 ```
 
+## Python environment
+
+Python 3.12+. Start the databases first (see Setup), then pick one of the two paths. Both end with the smoke script, which should print `OK` for all four stores.
+
+### With uv (recommended)
+
+```bash
+uv sync
+uv run python -m db.smoke
+```
+
+Commands in the issues are written as `python -m ...`. With uv, run them as `uv run python -m ...`.
+
+### With pip
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m db.smoke
+```
+
+### Adding a dependency
+
+`requirements.txt` is exported from `uv.lock`. Whenever you add a dependency, re-export it and commit both files:
+
+```bash
+uv add <package>            # or: uv add --dev <package>
+uv export --format requirements-txt --no-hashes -o requirements.txt
+```
+
+## Code layout and conventions
+
+| Folder | What goes there |
+|---|---|
+| `db/` | Connection helpers: `mysql_conn()`, `mongo_db()`, `redis_client()`, `neo4j_driver()`. They read `.env`, and fall back to the `.env.example` defaults |
+| `generator/` | Data generator, writes JSONL to `data/` (gitignored) |
+| `loaders/` | One loader per store: `loaders/<store>.py`, run with `python -m loaders.<store>` (`mysql`, `mongo`, `redis`, `neo4j`) |
+| `queries/` | One file per task: `queries/taskNN.py` (`task01` to `task13`) |
+| `perf/` | Perf harness |
+| `tests/` | pytest |
+
+### Query tasks
+
+Each `queries/taskNN.py` has:
+
+- One or more module-level queries, each an instance of a class from [`queries/base.py`](queries/base.py). Name them in upper case after what they fetch (`SQL`, `ORDERS`, `CO_PURCHASED`).
+- Literal values in the query (Sarah's `user_id` and so on), so the query text can be pasted into DataGrip, Neo4j Browser, mongosh, or redis-cli as is.
+- Relative time from the store itself (`NOW()`, `datetime()`, `$$NOW`), not a hard-coded date. Redis commands cannot compute a time, so build those strings in Python, e.g. `RedisCommands([f"ZREVRANGEBYSCORE recent:42 +inf {six_months_ago} LIMIT 0 5"])`.
+- `run()`, which runs the queries (plus the code that combines results for cross-store tasks) and returns the rows as a list of dicts.
+
+| Class | Store | Built from | `explain()` returns |
+|---|---|---|---|
+| `Sql` | MySQL | SQL text | `EXPLAIN ANALYZE` tree |
+| `Cypher` | Neo4j | Cypher text | `PROFILE` plan table |
+| `RedisCommands` | Redis | list of redis-cli commands | each command with its time complexity |
+| `MongoFind` | MongoDB | `collection`, `filter`, optional `projection` / `sort` / `limit` | `explain()` JSON |
+| `MongoAggregate` | MongoDB | `collection`, `pipeline` | `explain` (`executionStats`) JSON |
+
+Every class has `run()`, `explain()`, and `source()` (the query in the store's own syntax, e.g. `db.products.find({...}).sort({...})` for MongoDB), so task code never touches the drivers directly. The perf harness finds every query object in a task module to capture its plan and source for the report, and calls the task's `run()` for timing.
+
+A single-store task:
+
+```python
+from queries.base import Sql
+
+SQL = Sql("""
+SELECT variant_id, sku, stock
+FROM product_variant
+WHERE stock < 5
+""")
+
+
+def run() -> list[dict]:
+    return SQL.run()
+```
+
+A cross-store task combines the results in `run()`:
+
+```python
+from queries.base import Cypher, Sql
+
+ORDERS = Sql("""SELECT product_id, name FROM ... WHERE user_id = 42""")
+CO_PURCHASED = Cypher("""MATCH ... RETURN product_id, times""")
+
+
+def run() -> list[dict]:
+    names = {row["product_id"]: row["name"] for row in ORDERS.run()}
+    return [{**row, "name": names.get(row["product_id"])} for row in CO_PURCHASED.run()]
+```
+
+The other stores:
+
+```python
+RECENT = RedisCommands(["ZREVRANGE recent:42 0 4 WITHSCORES"])
+FASHION = MongoFind("products", {"category": "fashion"}, projection={"name": 1}, sort=[("name", 1)])
+VIEWS = MongoAggregate("events", [{"$match": {"type": "view"}}, {"$group": {"_id": "$product_id", "views": {"$sum": 1}}}])
+```
+
+## Tests
+
+```bash
+uv run pytest               # pip: pytest
+```
+
+- `tests/test_conventions.py` checks that every `queries/taskNN.py` has `run()` and at least one query object from `queries/base.py`. It needs no database.
+- `tests/test_base.py` runs every query class against the databases.
+- Result checks for a task go in `tests/test_taskNN.py`, added in that task's PR. They are recommended, not required. Mark them `@pytest.mark.db` so they are skipped when the databases are not running. Assert properties that hold for any generated data (row limits, sort order, date ranges, value conditions), not exact rows:
+
+```python
+import pytest
+
+from queries import task03
+
+
+@pytest.mark.db
+def test_all_variants_low_stock():
+    assert all(row["stock"] < 5 for row in task03.run())
+```
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for our branch and pull request workflow.

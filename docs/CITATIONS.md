@@ -14,3 +14,4 @@ Every external source and AI interaction we used, added in the same PR where it 
 | # | Date | Who | Source | Used for | What we learned | Our take |
 |---|---|---|---|---|---|---|
 | 1 | 2026-11-27 | DH | Claude Opus 5.5 (Claude Code) | #3: Docker Compose setup | A Compose setup for the four stores, with credentials and ports in `.env` | Adapted. Kept the compose structure. We chose the versions, ports, and DB accounts, and added GUI client instructions to the README |
+| 2 | 2026-11-27 | DH | Claude Opus 5.5 (Claude Code) | #4: Python project skeleton | A uv project layout with one connection helper per store, a smoke script, query classes per store with `run()`, `explain()` and `source()` | Adapted. We replaced the planned raw query files (`taskNN.sql`, `.js`, ...) with one `taskNN.py` per task holding its queries as `Sql` / `Cypher` / `RedisCommands` / `MongoFind` / `MongoAggregate` objects, and kept per-task result tests optional |
