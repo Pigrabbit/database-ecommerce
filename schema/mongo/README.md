@@ -4,12 +4,12 @@
 
 | Collection | Kind | Holds | Indexes created here |
 |---|---|---|---|
-| `products` | regular, with a `$jsonSchema` validator | Category attributes and variant options for each MySQL product, plus copies of name, category, and prices for browsing | `_id`, text index `products_text` |
+| `products` | regular, with a `$jsonSchema` validator | Category attributes and variant options for each MySQL product, plus copies of name, category names, and prices for browsing | `_id`, text index `products_text` |
 | `events` | time series (`timeField: ts`, `metaField: meta`, `granularity: hours`) | Behavior events: views, searches, clicks, cart actions | `meta_1_ts_1` (created by MongoDB for time series) |
 
 Query indexes (e.g. on `meta.user_id`, `meta.type`, `ts`) come in #33.
 
-Example documents: [`examples/products.json`](examples/products.json) (one per category) and [`examples/events.json`](examples/events.json) (one per event type), in Extended JSON so the types are explicit. Load them into a scratch database with `mongoimport --jsonArray`.
+Example documents: [`examples/products.json`](examples/products.json) (one per top-level category) and [`examples/events.json`](examples/events.json) (one per event type), in Extended JSON so the types are explicit. Load them into a scratch database with `mongoimport --jsonArray`.
 
 ## Types
 
@@ -25,8 +25,9 @@ One document per MySQL `product` row, `_id` = `product_id`. Stock is not here; i
 | Field | Type | Example | Notes |
 |---|---|---|---|
 | `_id` | Int64 | `1001` | MySQL `product_id` |
-| `category_id` | Int64 | `1` | Copy of MySQL `product.category_id` |
-| `category` | string | `"fashion"` | Copy of MySQL `category.name` |
+| `category_id` | Int64 | `6` | Copy of MySQL `product.category_id`, always a sub category |
+| `category` | string | `"fashion"` | Name of the top-level category (the parent of `category_id`) |
+| `subcategory` | string | `"dresses"` | Name of the sub category (`category_id`) |
 | `name` | string | `"Linen Summer Dress"` | Copy of MySQL `product.name` |
 | `description` | string | `"Lightweight A-line ..."` | MongoDB only. In the text index |
 | `base_price` | Decimal128 | `59.90` | Copy of MySQL `product.base_price`. Always the lowest variant price, shown as "from $X" on listings |
@@ -39,20 +40,20 @@ One document per MySQL `product` row, `_id` = `product_id`. Stock is not here; i
 | `variants[].options` | object | `{color: "aqua-blue", size: "M"}` | Option axes that split the product into SKUs. `{}` for a product with no options |
 | `created_at` | date | `2026-03-14T09:30:00Z` | Copy of MySQL `product.created_at` |
 
-The validator requires every field above except `description` and `color_family`, and checks the types of IDs, prices, and dates. It does not check category names, which are rows in MySQL `category`.
+The validator requires every field above except `description` and `color_family`, and checks the types of IDs, prices, and dates. It does not check category names, which are rows in MySQL `category`. `category` and `subcategory` are both in the text index, so a search for "headphones" matches the sub category name.
 
 The DB cannot check that `base_price` = min(`variants[].price`), or that copies match MySQL. The generator follows those rules and the data checks (#17) verify them.
 
 ### Attributes and options per category
 
-Units are in the key name (`_g`, `_h`, `_cm`, `_l`), so values stay numbers.
+Per top-level category. Units are in the key name (`_g`, `_h`, `_cm`, `_l`), so values stay numbers.
 
 | Category | `attributes` | `options` |
 |---|---|---|
 | `fashion` | `material`, `care`, `fit`, `season` | `color`, `size` (`XS`, `S`, `M`, `L`, `XL`) |
-| `headphones` | `battery_life_h`, `connectivity` (`bluetooth`, `wired`), `bluetooth_version`, `weight_g`, `noise_cancelling` | `color` |
-| `home décor` | `dimensions_cm` (`{h, w, d}`), `material`, `ceramic_type`, `weight_g`, `care` | none |
-| `kitchen` | `material`, `capacity_l`, `dishwasher_safe`, `weight_g` | `diameter_cm` |
+| `electronics` | `battery_life_h`, `connectivity` (`bluetooth`, `wired`), `bluetooth_version`, `weight_g`, `noise_cancelling` (headphones only) | `color` |
+| `home décor` | `dimensions_cm` (`{h, w, d}`), `material`, `ceramic_type` (vases only), `weight_g`, `care` | none |
+| `kitchen` | `material`, `capacity_l` (cookware only), `dishwasher_safe`, `weight_g` | `diameter_cm` (cookware only) |
 | `books` | `author`, `isbn`, `pages`, `language` | `format` (`paperback`, `hardcover`) |
 
 `color_family` values: `black`, `white`, `gray`, `blue`, `red`, `green`, `yellow`, `pink`, `purple`, `brown`, `beige`. The final category list and spelling are in the generator contract (#10).

@@ -1,0 +1,4 @@
+{"payment_method_id": 1, "user_id": 1, "type": "CARD", "provider": "stripe", "provider_token": "pm_1QsarahVisa4242", "brand": "VISA", "last4": "4242", "exp_month": 8, "exp_year": 2029, "created_at": "2025-12-05T14:30:00Z"}
+{"payment_method_id": 2, "user_id": 1, "type": "BANK_ACCOUNT", "provider": "stripe", "provider_token": "ba_1QsarahChase6789", "brand": "Chase", "last4": "6789", "exp_month": null, "exp_year": null, "created_at": "2026-02-01T17:12:00Z"}
+{"payment_method_id": 3, "user_id": 2, "type": "CARD", "provider": "stripe", "provider_token": "pm_1QjamesMc4444", "brand": "MASTERCARD", "last4": "4444", "exp_month": 3, "exp_year": 2028, "created_at": "2026-01-10T09:20:00Z"}
+{"payment_method_id": 4, "user_id": 3, "type": "CARD", "provider": "stripe", "provider_token": "pm_1QmariaAmex0005", "brand": "AMEX", "last4": "0005", "exp_month": 11, "exp_year": 2027, "created_at": "2026-02-18T22:55:00Z"}

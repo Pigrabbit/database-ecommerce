@@ -1,0 +1,17 @@
+{"category_id": 1, "parent_id": null, "name": "fashion"}
+{"category_id": 2, "parent_id": null, "name": "electronics"}
+{"category_id": 3, "parent_id": null, "name": "home décor"}
+{"category_id": 4, "parent_id": null, "name": "kitchen"}
+{"category_id": 5, "parent_id": null, "name": "books"}
+{"category_id": 6, "parent_id": 1, "name": "dresses"}
+{"category_id": 7, "parent_id": 1, "name": "tops"}
+{"category_id": 8, "parent_id": 1, "name": "outerwear"}
+{"category_id": 9, "parent_id": 2, "name": "headphones"}
+{"category_id": 10, "parent_id": 2, "name": "speakers"}
+{"category_id": 11, "parent_id": 3, "name": "vases"}
+{"category_id": 12, "parent_id": 3, "name": "wall art"}
+{"category_id": 13, "parent_id": 3, "name": "lighting"}
+{"category_id": 14, "parent_id": 4, "name": "cookware"}
+{"category_id": 15, "parent_id": 4, "name": "utensils"}
+{"category_id": 16, "parent_id": 5, "name": "fiction"}
+{"category_id": 17, "parent_id": 5, "name": "technology"}

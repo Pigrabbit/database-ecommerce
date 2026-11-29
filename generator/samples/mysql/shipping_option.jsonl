@@ -1,0 +1,4 @@
+{"shipping_option_id": 1, "name": "Standard", "fee": "5.99", "min_days": 5, "max_days": 7, "is_active": true}
+{"shipping_option_id": 2, "name": "Expedited", "fee": "12.99", "min_days": 2, "max_days": 3, "is_active": true}
+{"shipping_option_id": 3, "name": "Overnight", "fee": "24.99", "min_days": 1, "max_days": 1, "is_active": true}
+{"shipping_option_id": 4, "name": "Economy", "fee": "3.99", "min_days": 7, "max_days": 10, "is_active": false}

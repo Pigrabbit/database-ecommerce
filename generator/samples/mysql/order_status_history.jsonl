@@ -1,0 +1,7 @@
+{"id": 1, "order_id": 1, "status": "PENDING", "changed_at": "2026-06-14T18:05:00Z"}
+{"id": 2, "order_id": 1, "status": "PAID", "changed_at": "2026-06-14T18:05:03Z"}
+{"id": 3, "order_id": 1, "status": "SHIPPED", "changed_at": "2026-06-15T15:00:00Z"}
+{"id": 4, "order_id": 1, "status": "DELIVERED", "changed_at": "2026-06-17T19:30:00Z"}
+{"id": 5, "order_id": 3, "status": "PENDING", "changed_at": "2026-11-25T16:20:00Z"}
+{"id": 6, "order_id": 3, "status": "PAID", "changed_at": "2026-11-25T16:20:04Z"}
+{"id": 7, "order_id": 3, "status": "SHIPPED", "changed_at": "2026-11-26T14:00:00Z"}

@@ -1,0 +1,5 @@
+{"cart_id": 1, "user_id": 1, "status": "CONVERTED", "last_device": "TABLET", "created_at": "2026-06-14T17:40:00Z", "updated_at": "2026-06-14T18:05:00Z"}
+{"cart_id": 2, "user_id": 1, "status": "CONVERTED", "last_device": "LAPTOP", "created_at": "2026-09-03T01:10:00Z", "updated_at": "2026-09-03T01:40:00Z"}
+{"cart_id": 3, "user_id": 2, "status": "CONVERTED", "last_device": "DESKTOP", "created_at": "2026-11-25T15:50:00Z", "updated_at": "2026-11-25T16:20:00Z"}
+{"cart_id": 4, "user_id": 1, "status": "ACTIVE", "last_device": "LAPTOP", "created_at": "2026-11-26T20:44:00Z", "updated_at": "2026-11-27T01:21:00Z"}
+{"cart_id": 5, "user_id": 3, "status": "ABANDONED", "last_device": "MOBILE", "created_at": "2026-11-10T12:00:00Z", "updated_at": "2026-11-10T12:03:00Z"}

@@ -1,0 +1,6 @@
+{"id": 1, "shipment_id": 1, "status": "PENDING", "changed_at": "2026-06-14T18:05:03Z"}
+{"id": 2, "shipment_id": 1, "status": "LABEL_CREATED", "changed_at": "2026-06-15T09:00:00Z"}
+{"id": 3, "shipment_id": 1, "status": "IN_TRANSIT", "changed_at": "2026-06-15T15:00:00Z"}
+{"id": 4, "shipment_id": 1, "status": "DELIVERED", "changed_at": "2026-06-17T19:30:00Z"}
+{"id": 5, "shipment_id": 3, "status": "PENDING", "changed_at": "2026-11-25T16:20:04Z"}
+{"id": 6, "shipment_id": 3, "status": "IN_TRANSIT", "changed_at": "2026-11-26T14:00:00Z"}

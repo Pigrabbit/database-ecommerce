@@ -1,0 +1,7 @@
+{"order_item_id": 1, "order_id": 1, "variant_id": 4, "quantity": 1, "unit_price": "199.00", "tax_amount": "12.44"}
+{"order_item_id": 2, "order_id": 1, "variant_id": 1, "quantity": 1, "unit_price": "59.90", "tax_amount": "3.74"}
+{"order_item_id": 3, "order_id": 2, "variant_id": 6, "quantity": 1, "unit_price": "48.00", "tax_amount": "3.00"}
+{"order_item_id": 4, "order_id": 2, "variant_id": 9, "quantity": 1, "unit_price": "39.99", "tax_amount": "2.50"}
+{"order_item_id": 5, "order_id": 3, "variant_id": 7, "quantity": 1, "unit_price": "34.50", "tax_amount": "1.38"}
+{"order_item_id": 6, "order_id": 3, "variant_id": 5, "quantity": 1, "unit_price": "199.00", "tax_amount": "7.96"}
+{"order_item_id": 7, "order_id": 4, "variant_id": 2, "quantity": 1, "unit_price": "0.00", "tax_amount": "0.00"}

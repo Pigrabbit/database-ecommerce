@@ -1,0 +1,33 @@
+{
+  "now": "2026-11-28T00:00:00Z",
+  "seed": null,
+  "scale": null,
+  "sarah_user_id": 1,
+  "counts": {
+    "mysql/users": 3,
+    "mysql/address": 3,
+    "mysql/payment_method": 4,
+    "mysql/category": 17,
+    "mysql/return_policy": 5,
+    "mysql/product": 5,
+    "mysql/product_variant": 10,
+    "mysql/cart": 5,
+    "mysql/cart_item": 9,
+    "mysql/shipping_option": 4,
+    "mysql/tax_rate": 3,
+    "mysql/orders": 4,
+    "mysql/order_item": 7,
+    "mysql/payment": 3,
+    "mysql/shipment": 4,
+    "mysql/shipment_item": 7,
+    "mysql/order_status_history": 7,
+    "mysql/shipment_status_history": 6,
+    "mysql/return_request": 2,
+    "mysql/return_item": 2,
+    "mysql/refund": 1,
+    "mysql/return_status_history": 8,
+    "mysql/notification": 3,
+    "mongo/products": 5,
+    "mongo/events": 16
+  }
+}
