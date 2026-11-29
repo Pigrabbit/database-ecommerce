@@ -1,5 +1,7 @@
 # E-Commerce Polyglot Database Project
 
+[![CI](https://github.com/Pigrabbit/database-ecommerce/actions/workflows/ci.yml/badge.svg)](https://github.com/Pigrabbit/database-ecommerce/actions/workflows/ci.yml)
+
 MPCS 53001 Databases — Final Project (due **2026-12-04**).
 Spec: [docs/Project.pdf](docs/Project.pdf)
 
@@ -180,6 +182,17 @@ from queries import task03
 def test_all_variants_low_stock():
     assert all(row["stock"] < 5 for row in task03.run())
 ```
+
+### CI
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and every push to `main`. It starts the four databases with `docker compose up --wait` using the `.env.example` defaults, runs `python -m db.smoke`, then runs `pytest`. CI sets `REQUIRE_DB=1`, so a `db` test fails instead of being skipped when a database is unreachable. To run the tests the same way locally:
+
+```bash
+docker compose up -d --wait
+REQUIRE_DB=1 uv run pytest
+```
+
+If a run fails, the "Show container status and logs" step prints `docker compose logs` for every container.
 
 ## Contributing
 
