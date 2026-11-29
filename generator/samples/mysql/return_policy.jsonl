@@ -1,0 +1,5 @@
+{"return_policy_id": 1, "category_id": 1, "return_window_days": 30, "restocking_fee_rate": "0.0000"}
+{"return_policy_id": 2, "category_id": 2, "return_window_days": 15, "restocking_fee_rate": "0.1500"}
+{"return_policy_id": 3, "category_id": 3, "return_window_days": 30, "restocking_fee_rate": "0.1000"}
+{"return_policy_id": 4, "category_id": 4, "return_window_days": 30, "restocking_fee_rate": "0.0000"}
+{"return_policy_id": 5, "category_id": 5, "return_window_days": 14, "restocking_fee_rate": "0.0000"}

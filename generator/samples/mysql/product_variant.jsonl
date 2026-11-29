@@ -1,0 +1,10 @@
+{"variant_id": 1, "product_id": 1, "sku": "DRS-1-AQU-M", "price": "59.90", "stock_qty": 3}
+{"variant_id": 2, "product_id": 1, "sku": "DRS-1-AQU-L", "price": "59.90", "stock_qty": 12}
+{"variant_id": 3, "product_id": 1, "sku": "DRS-1-CRL-M", "price": "64.90", "stock_qty": 0}
+{"variant_id": 4, "product_id": 2, "sku": "HPH-2-BLK", "price": "199.00", "stock_qty": 4}
+{"variant_id": 5, "product_id": 2, "sku": "HPH-2-NVY", "price": "199.00", "stock_qty": 25}
+{"variant_id": 6, "product_id": 3, "sku": "VAS-3", "price": "48.00", "stock_qty": 7}
+{"variant_id": 7, "product_id": 4, "sku": "SKL-4-25", "price": "34.50", "stock_qty": 18}
+{"variant_id": 8, "product_id": 4, "sku": "SKL-4-30", "price": "42.50", "stock_qty": 2}
+{"variant_id": 9, "product_id": 5, "sku": "BOK-5-PB", "price": "39.99", "stock_qty": 40}
+{"variant_id": 10, "product_id": 5, "sku": "BOK-5-HC", "price": "54.99", "stock_qty": 9}

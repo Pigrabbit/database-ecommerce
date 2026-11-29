@@ -1,0 +1,3 @@
+{"user_id": 1, "email": "sarah@example.com", "name": "Sarah Miller", "password_hash": "$2b$12$KIXQJ8vY1r0m3Zp6uYbH7eQ0w3n5x8Lr2c4d6f8h0j2l4n6p8r0tq", "created_at": "2025-12-05T14:20:00Z"}
+{"user_id": 2, "email": "james.chen@example.com", "name": "James Chen", "password_hash": "$2b$12$Q8wE4rT6yU2iO0pA9sD7fG5hJ3kL1zX9cV7bN5mQ3wE1rT9yU7iOa", "created_at": "2026-01-10T09:05:00Z"}
+{"user_id": 3, "email": "maria.lopez@example.com", "name": "Maria Lopez", "password_hash": "$2b$12$Z1xC3vB5nM7qW9eR1tY3uI5oP7aS9dF1gH3jK5lZ7xC9vB1nM3qWe", "created_at": "2026-02-18T22:40:00Z"}

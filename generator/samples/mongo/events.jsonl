@@ -1,0 +1,16 @@
+{"ts": "2026-04-10T21:15:00Z", "meta": {"user_id": 1, "type": "view", "device": "TABLET"}, "session_id": "3a9d5e12-7c4b-4f8a-b261-9e0d4c7f2a35", "product_id": 2, "duration_sec": 140}
+{"ts": "2026-11-20T08:15:00Z", "meta": {"user_id": 1, "type": "search", "device": "MOBILE"}, "session_id": "8e2b6d40-1f3a-4c9e-a7d5-2b0c8e6f4a91", "term": "noise cancelling headphones", "results_count": 41}
+{"ts": "2026-11-22T15:30:00Z", "meta": {"user_id": 1, "type": "search", "device": "LAPTOP"}, "session_id": "d47a1c93-6e2f-4b8d-9c05-7f3e1a2b6d48", "term": "summer dress", "results_count": 126}
+{"ts": "2026-11-24T03:10:00Z", "meta": {"user_id": 1, "type": "search", "device": "LAPTOP"}, "session_id": "5b8f0e27-3d6c-4a1b-8e94-c2a7d5f9b013", "term": "ceramic vase", "results_count": 57}
+{"ts": "2026-11-26T20:42:00Z", "meta": {"user_id": 1, "type": "search", "device": "TABLET"}, "session_id": "6f1c2a9e-3b7d-4e1a-9c55-0d2e8f4b7a10", "term": "wireless headphones", "results_count": 38}
+{"ts": "2026-11-26T20:42:20Z", "meta": {"user_id": 1, "type": "click", "device": "TABLET"}, "session_id": "6f1c2a9e-3b7d-4e1a-9c55-0d2e8f4b7a10", "product_id": 2, "source": "search", "position": 2}
+{"ts": "2026-11-26T20:42:21Z", "meta": {"user_id": 1, "type": "view", "device": "TABLET"}, "session_id": "6f1c2a9e-3b7d-4e1a-9c55-0d2e8f4b7a10", "product_id": 2, "duration_sec": 95}
+{"ts": "2026-11-26T20:44:00Z", "meta": {"user_id": 1, "type": "cart_add", "device": "TABLET"}, "session_id": "6f1c2a9e-3b7d-4e1a-9c55-0d2e8f4b7a10", "cart_id": 4, "product_id": 2, "variant_id": 5, "quantity": 1}
+{"ts": "2026-11-27T01:05:00Z", "meta": {"user_id": 1, "type": "view", "device": "LAPTOP"}, "session_id": "b2d74c10-58e3-4f0b-a1c6-7e9f03d25b88", "product_id": 1, "duration_sec": 210}
+{"ts": "2026-11-27T01:06:30Z", "meta": {"user_id": 1, "type": "cart_add", "device": "LAPTOP"}, "session_id": "b2d74c10-58e3-4f0b-a1c6-7e9f03d25b88", "cart_id": 4, "product_id": 1, "variant_id": 1, "quantity": 1}
+{"ts": "2026-11-27T01:12:00Z", "meta": {"user_id": 1, "type": "view", "device": "LAPTOP"}, "session_id": "b2d74c10-58e3-4f0b-a1c6-7e9f03d25b88", "product_id": 5, "duration_sec": 64}
+{"ts": "2026-11-27T01:15:00Z", "meta": {"user_id": 1, "type": "cart_add", "device": "LAPTOP"}, "session_id": "b2d74c10-58e3-4f0b-a1c6-7e9f03d25b88", "cart_id": 4, "product_id": 5, "variant_id": 10, "quantity": 1}
+{"ts": "2026-11-27T01:18:00Z", "meta": {"user_id": 1, "type": "cart_update", "device": "LAPTOP"}, "session_id": "b2d74c10-58e3-4f0b-a1c6-7e9f03d25b88", "cart_id": 4, "product_id": 5, "variant_id": 10, "quantity": 2}
+{"ts": "2026-11-27T01:21:00Z", "meta": {"user_id": 1, "type": "cart_remove", "device": "LAPTOP"}, "session_id": "b2d74c10-58e3-4f0b-a1c6-7e9f03d25b88", "cart_id": 4, "product_id": 1, "variant_id": 1, "quantity": 1}
+{"ts": "2026-11-25T15:51:00Z", "meta": {"user_id": 2, "type": "click", "device": "DESKTOP"}, "session_id": "0c4e7f21-9a6b-4d3e-8f12-5b7a9c3d1e60", "product_id": 4, "source": "category", "position": 1}
+{"ts": "2026-11-25T15:51:01Z", "meta": {"user_id": 2, "type": "view", "device": "DESKTOP"}, "session_id": "0c4e7f21-9a6b-4d3e-8f12-5b7a9c3d1e60", "product_id": 4, "duration_sec": 48}
