@@ -4,6 +4,8 @@ colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
 dnspython==2.9.2
     # via pymongo
+faker==40.63.0
+    # via ecommerce
 iniconfig==2.3.1
     # via pytest
 neo4j==6.4.1
@@ -25,3 +27,5 @@ pytz==2026.6
     # via neo4j
 redis==8.2.0
     # via ecommerce
+tzdata==2026.6 ; sys_platform == 'win32'
+    # via faker

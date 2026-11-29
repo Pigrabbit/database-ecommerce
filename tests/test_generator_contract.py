@@ -1,14 +1,18 @@
 import json
 import re
-from datetime import datetime, timedelta
-from decimal import Decimal
+from datetime import UTC, datetime, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pytest
 
+from generator import generate
+from generator.config import MINIMUMS, volumes
+
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = (ROOT / "schema" / "mysql" / "schema.sql").read_text()
-DATA = ROOT / "generator" / "samples"
+SAMPLES = ROOT / "generator" / "samples"
+GENERATED_NOW = datetime(2026, 11, 28, tzinfo=UTC)
 
 DATETIME = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -47,35 +51,49 @@ def read_jsonl(path: Path) -> list[dict]:
 
 
 TABLES = parse_schema()
-MANIFEST = json.loads((DATA / "manifest.json").read_text())
-NOW = datetime.fromisoformat(MANIFEST["now"])
-ROWS = {path.stem: read_jsonl(path) for path in (DATA / "mysql").glob("*.jsonl")}
-PRODUCTS = read_jsonl(DATA / "mongo" / "products.jsonl")
-EVENTS = read_jsonl(DATA / "mongo" / "events.jsonl")
 
 
-def in_window(value: str) -> bool:
-    return NOW - timedelta(days=365) <= datetime.fromisoformat(value) <= NOW
+class Dataset:
+    def __init__(self, root: Path):
+        self.manifest = json.loads((root / "manifest.json").read_text())
+        self.now = datetime.fromisoformat(self.manifest["now"])
+        self.rows = {path.stem: read_jsonl(path) for path in (root / "mysql").glob("*.jsonl")}
+        self.products = read_jsonl(root / "mongo" / "products.jsonl")
+        self.events = read_jsonl(root / "mongo" / "events.jsonl")
+
+    def in_window(self, value: str) -> bool:
+        return self.now - timedelta(days=365) <= datetime.fromisoformat(value) <= self.now
+
+    def ids(self, table: str, column: str) -> set:
+        return {row[column] for row in self.rows[table]}
 
 
-def ids(table: str, column: str) -> set:
-    return {row[column] for row in ROWS[table]}
+@pytest.fixture(scope="session")
+def generated_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out = tmp_path_factory.mktemp("generated")
+    generate(out, GENERATED_NOW, 53001, 0.01)
+    return out
 
 
-def test_one_file_per_table():
-    assert set(ROWS) == set(TABLES)
-    assert all(ROWS.values()), "every file has at least one line"
+@pytest.fixture(scope="session", params=["samples", "generated"])
+def data(request: pytest.FixtureRequest) -> Dataset:
+    return Dataset(SAMPLES if request.param == "samples" else request.getfixturevalue("generated_dir"))
 
 
-def test_manifest_counts():
-    counts = {f"mysql/{t}": len(r) for t, r in ROWS.items()} | {"mongo/products": len(PRODUCTS), "mongo/events": len(EVENTS)}
-    assert MANIFEST["counts"] == counts
+def test_one_file_per_table(data: Dataset):
+    assert set(data.rows) == set(TABLES)
+    assert all(data.rows.values()), "every file has at least one line"
+
+
+def test_manifest_counts(data: Dataset):
+    counts = {f"mysql/{t}": len(r) for t, r in data.rows.items()} | {"mongo/products": len(data.products), "mongo/events": len(data.events)}
+    assert data.manifest["counts"] == counts
 
 
 @pytest.mark.parametrize("table", sorted(TABLES))
-def test_rows_match_columns(table: str):
+def test_rows_match_columns(data: Dataset, table: str):
     spec = TABLES[table]
-    for row in ROWS[table]:
+    for row in data.rows[table]:
         assert list(row) == list(spec["columns"]), f"{table}: keys must be the columns in schema order"
         for column, column_type in spec["columns"].items():
             value = row[column]
@@ -84,7 +102,7 @@ def test_rows_match_columns(table: str):
             if column in spec["enums"]:
                 assert value in spec["enums"][column], f"{table}.{column}={value}"
             elif column_type == "DATETIME":
-                assert DATETIME.match(value) and in_window(value), f"{table}.{column}={value}"
+                assert DATETIME.match(value) and data.in_window(value), f"{table}.{column}={value}"
             elif column_type == "DATE":
                 assert DATE.match(value), f"{table}.{column}={value}"
             elif column_type == "DECIMAL":
@@ -98,31 +116,31 @@ def test_rows_match_columns(table: str):
 
 
 @pytest.mark.parametrize("table", sorted(t for t in TABLES if TABLES[t]["fks"]))
-def test_foreign_keys_resolve(table: str):
+def test_foreign_keys_resolve(data: Dataset, table: str):
     for column, ref_table, ref_column in TABLES[table]["fks"]:
-        targets = ids(ref_table, ref_column)
-        for row in ROWS[table]:
+        targets = data.ids(ref_table, ref_column)
+        for row in data.rows[table]:
             assert row[column] is None or row[column] in targets, f"{table}.{column}={row[column]}"
 
 
-def test_sarah_is_the_only_sarah():
-    sarah = MANIFEST["sarah_user_id"]
+def test_sarah_is_the_only_sarah(data: Dataset):
+    sarah = data.manifest["sarah_user_id"]
     assert sarah == 1
-    assert [u["user_id"] for u in ROWS["users"] if u["name"].split()[0] == "Sarah"] == [sarah]
+    assert [u["user_id"] for u in data.rows["users"] if u["name"].split()[0] == "Sarah"] == [sarah]
 
 
-def test_category_tree():
-    parent = {c["category_id"]: c["parent_id"] for c in ROWS["category"]}
+def test_category_tree(data: Dataset):
+    parent = {c["category_id"]: c["parent_id"] for c in data.rows["category"]}
     top = {c for c, p in parent.items() if p is None}
     assert all(p is None or p in top for p in parent.values()), "two levels only"
-    assert all(parent[p["category_id"]] in top for p in ROWS["product"]), "products sit in a sub category"
-    assert ids("return_policy", "category_id") == top
+    assert all(parent[p["category_id"]] in top for p in data.rows["product"]), "products sit in a sub category"
+    assert data.ids("return_policy", "category_id") == top
 
 
-def test_order_amounts():
-    items = ROWS["order_item"]
-    approved = {p["order_id"]: Decimal(p["amount"]) for p in ROWS["payment"] if p["status"] == "APPROVED"}
-    for order in ROWS["orders"]:
+def test_order_amounts(data: Dataset):
+    items = data.rows["order_item"]
+    approved = {p["order_id"]: Decimal(p["amount"]) for p in data.rows["payment"] if p["status"] == "APPROVED"}
+    for order in data.rows["orders"]:
         lines = [i for i in items if i["order_id"] == order["order_id"]]
         assert Decimal(order["subtotal"]) == sum(Decimal(i["unit_price"]) * i["quantity"] for i in lines)
         assert Decimal(order["tax_amount"]) == sum(Decimal(i["tax_amount"]) for i in lines)
@@ -133,21 +151,21 @@ def test_order_amounts():
             assert Decimal(order["total"]) == 0 and order["order_id"] not in approved
 
 
-def test_carts_and_orders():
-    order_carts = {o["cart_id"] for o in ROWS["orders"] if o["cart_id"] is not None}
-    for cart in ROWS["cart"]:
+def test_carts_and_orders(data: Dataset):
+    order_carts = {o["cart_id"] for o in data.rows["orders"] if o["cart_id"] is not None}
+    for cart in data.rows["cart"]:
         assert (cart["status"] == "CONVERTED") == (cart["cart_id"] in order_carts)
-    active = [c["user_id"] for c in ROWS["cart"] if c["status"] == "ACTIVE"]
+    active = [c["user_id"] for c in data.rows["cart"] if c["status"] == "ACTIVE"]
     assert len(active) == len(set(active))
 
 
-def test_products_match_mysql():
-    categories = {c["category_id"]: c for c in ROWS["category"]}
-    mysql_products = {p["product_id"]: p for p in ROWS["product"]}
-    mysql_variants = {v["variant_id"]: v for v in ROWS["product_variant"]}
-    assert {p["_id"] for p in PRODUCTS} == set(mysql_products)
+def test_products_match_mysql(data: Dataset):
+    categories = {c["category_id"]: c for c in data.rows["category"]}
+    mysql_products = {p["product_id"]: p for p in data.rows["product"]}
+    mysql_variants = {v["variant_id"]: v for v in data.rows["product_variant"]}
+    assert {p["_id"] for p in data.products} == set(mysql_products)
     seen = set()
-    for doc in PRODUCTS:
+    for doc in data.products:
         product = mysql_products[doc["_id"]]
         assert doc["category_id"] == product["category_id"]
         leaf = categories[product["category_id"]]
@@ -161,16 +179,16 @@ def test_products_match_mysql():
     assert seen == set(mysql_variants)
 
 
-def test_events():
-    users = ids("users", "user_id")
-    products = ids("product", "product_id")
-    carts = {c["cart_id"]: c["user_id"] for c in ROWS["cart"]}
+def test_events(data: Dataset):
+    users = data.ids("users", "user_id")
+    products = data.ids("product", "product_id")
+    carts = {c["cart_id"]: c["user_id"] for c in data.rows["cart"]}
     devices = TABLES["cart"]["enums"]["last_device"]
-    variant_product = {v["variant_id"]: v["product_id"] for v in ROWS["product_variant"]}
+    variant_product = {v["variant_id"]: v["product_id"] for v in data.rows["product_variant"]}
     sessions = {}
-    for event in EVENTS:
+    for event in data.events:
         meta = event["meta"]
-        assert DATETIME.match(event["ts"]) and in_window(event["ts"])
+        assert DATETIME.match(event["ts"]) and data.in_window(event["ts"])
         assert meta["user_id"] in users and meta["device"] in devices
         assert set(event) - {"ts", "meta", "session_id"} == EVENT_FIELDS[meta["type"]]
         if "product_id" in event:
@@ -181,18 +199,18 @@ def test_events():
         assert sessions.setdefault(event["session_id"], (meta["user_id"], meta["device"])) == (meta["user_id"], meta["device"])
         if meta["type"] == "click":
             assert event["source"] in CLICK_SOURCES
-    assert {e["meta"]["type"] for e in EVENTS} == set(EVENT_FIELDS)
+    assert {e["meta"]["type"] for e in data.events} == set(EVENT_FIELDS)
 
 
-def test_returns():
-    order_items = {i["order_item_id"]: i for i in ROWS["order_item"]}
-    orders = {o["order_id"]: o for o in ROWS["orders"]}
-    parent = {c["category_id"]: c["parent_id"] for c in ROWS["category"]}
-    category_of = {v["variant_id"]: parent[p["category_id"]] for v in ROWS["product_variant"] for p in ROWS["product"] if p["product_id"] == v["product_id"]}
-    rates = {r["category_id"]: Decimal(r["restocking_fee_rate"]) for r in ROWS["return_policy"]}
-    refunds = {r["return_id"]: r for r in ROWS["refund"]}
-    for ret in ROWS["return_request"]:
-        lines = [r for r in ROWS["return_item"] if r["return_id"] == ret["return_id"]]
+def test_returns(data: Dataset):
+    order_items = {i["order_item_id"]: i for i in data.rows["order_item"]}
+    orders = {o["order_id"]: o for o in data.rows["orders"]}
+    parent = {c["category_id"]: c["parent_id"] for c in data.rows["category"]}
+    category_of = {v["variant_id"]: parent[p["category_id"]] for v in data.rows["product_variant"] for p in data.rows["product"] if p["product_id"] == v["product_id"]}
+    rates = {r["category_id"]: Decimal(r["restocking_fee_rate"]) for r in data.rows["return_policy"]}
+    refunds = {r["return_id"]: r for r in data.rows["refund"]}
+    for ret in data.rows["return_request"]:
+        lines = [r for r in data.rows["return_item"] if r["return_id"] == ret["return_id"]]
         for line in lines:
             assert line["quantity"] <= order_items[line["order_item_id"]]["quantity"]
             assert (line["exchange_variant_id"] is not None) == (ret["type"] == "EXCHANGE")
@@ -204,11 +222,38 @@ def test_returns():
             (line["quantity"] * Decimal(order_items[line["order_item_id"]]["unit_price"]) * rates[category_of[order_items[line["order_item_id"]]["variant_id"]]] for line in lines),
             Decimal(0),
         )
-        assert Decimal(ret["restocking_fee"]) == fee.quantize(Decimal("0.01"))
+        assert Decimal(ret["restocking_fee"]) == fee.quantize(Decimal("0.01"), ROUND_HALF_UP)
         if ret["return_id"] in refunds:
             gross = sum(
                 line["quantity"] * (Decimal(item["unit_price"]) + Decimal(item["tax_amount"]) / item["quantity"])
                 for line in lines
                 for item in [order_items[line["order_item_id"]]]
             )
-            assert Decimal(refunds[ret["return_id"]]["amount"]) == (gross - fee).quantize(Decimal("0.01"))
+            assert Decimal(refunds[ret["return_id"]]["amount"]) == (gross - Decimal(ret["restocking_fee"])).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
+def test_unique_keys(data: Dataset):
+    for table, column in [("users", "email"), ("product_variant", "sku"), ("payment_method", "provider_token"), ("payment", "provider_tx_id"),
+                          ("payment", "idempotency_key"), ("shipment", "tracking_number"), ("notification", "idempotency_key")]:
+        values = [row[column] for row in data.rows[table] if row[column] is not None]
+        assert len(values) == len(set(values)), f"{table}.{column}"
+    for table, columns in [("order_item", ("order_id", "variant_id")), ("cart_item", ("cart_id", "variant_id")), ("return_item", ("return_id", "order_item_id"))]:
+        keys = [tuple(row[c] for c in columns) for row in data.rows[table]]
+        assert len(keys) == len(set(keys)), f"{table}{columns}"
+
+
+def test_ids_count_from_one(data: Dataset):
+    for table in set(TABLES) - {"cart_item", "shipment_item", "tax_rate"}:
+        key = next(iter(TABLES[table]["columns"]))
+        assert [row[key] for row in data.rows[table]] == list(range(1, len(data.rows[table]) + 1)), table
+
+
+def test_deterministic(generated_dir: Path, tmp_path: Path):
+    generate(tmp_path, GENERATED_NOW, 53001, 0.01)
+    for path in sorted(generated_dir.rglob("*.jsonl")) + [generated_dir / "manifest.json"]:
+        assert (tmp_path / path.relative_to(generated_dir)).read_bytes() == path.read_bytes(), path.name
+
+
+def test_full_volumes_meet_minimums():
+    planned = volumes(1.0)
+    assert all(planned[name] >= minimum for name, minimum in MINIMUMS.items())

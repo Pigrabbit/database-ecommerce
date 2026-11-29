@@ -186,7 +186,7 @@ Loaders and queries can rely on these. The generator keeps them and the data che
   - `order_item.tax_amount` = `unit_price` × `quantity` × the state's rate, rounded half up to cents.
   - `orders.subtotal` = Σ `unit_price` × `quantity`, `orders.tax_amount` = Σ `order_item.tax_amount`, `total` = `subtotal` + `tax_amount` + `shipping_fee`.
   - A `PURCHASE` order has exactly one `APPROVED` payment, and its `amount` = `total`.
-  - For a `REFUND` return, `restocking_fee` = Σ returned `quantity` × `unit_price` × the top-level category's `restocking_fee_rate`, and `refund.amount` = Σ returned `quantity` × (`unit_price` + per-unit tax) − `restocking_fee`. An `EXCHANGE` return has `restocking_fee` `0.00` and no refund.
+  - For a `REFUND` return, `restocking_fee` = Σ returned `quantity` × `unit_price` × the top-level category's `restocking_fee_rate`, and `refund.amount` = Σ returned `quantity` × (`unit_price` + per-unit tax) − `restocking_fee`, each rounded half up to cents. An `EXCHANGE` return has `restocking_fee` `0.00` and no refund.
 - Returns
   - `return_item.quantity` ≤ the order item's `quantity`.
   - An `EXCHANGE` return points to its `EXCHANGE` order with `exchange_order_id`, and each `return_item` has an `exchange_variant_id`.
