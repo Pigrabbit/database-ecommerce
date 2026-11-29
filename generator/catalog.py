@@ -9,6 +9,7 @@ from generator.config import (
     CATEGORY_NAME, DEVICE_COLORS, FASHION_COLORS, PARENT, SIZES, SUBCATEGORIES, SUBCATEGORY_SHARE,
 )
 from generator.context import Ctx
+from generator.sarah import STORY_PRODUCTS, STORY_WEIGHT
 
 POPULARITY_EXPONENT = 0.7
 LOW_STOCK_SHARE = 0.10
@@ -163,19 +164,50 @@ def pick_companions(products: list[Product], open_at: datetime) -> list[Product]
     return (picks + rest)[:3]
 
 
+def add_product(rows: dict[str, list[dict]], products: list[Product], variants: list[Variant], sub: int, name: str, description: str,
+                base: Decimal, attributes: dict, options: list[tuple], stocks: list[int], created_at: datetime, weight: float) -> None:
+    product_id = len(products) + 1
+    prefix, top = SUBCATEGORIES[sub][0], PARENT[sub]
+    product = Product(product_id, sub, created_at, weight)
+    docs = []
+    for (opts, suffix, family, delta), stock in zip(options, stocks):
+        variant = Variant(len(variants) + 1, product, base + delta)
+        sku = f"{prefix}-{product_id}" + (f"-{suffix}" if suffix else "")
+        rows["product_variant"].append({"variant_id": variant.variant_id, "product_id": product_id, "sku": sku, "price": variant.price, "stock_qty": stock})
+        doc = {"variant_id": variant.variant_id, "sku": sku, "price": variant.price}
+        if family:
+            doc["color_family"] = family
+        doc["options"] = opts
+        docs.append(doc)
+        product.variants.append(variant)
+        variants.append(variant)
+    base_price = min(v.price for v in product.variants)
+    rows["product"].append({"product_id": product_id, "category_id": sub, "name": name, "base_price": base_price, "created_at": created_at})
+    rows["products"].append({
+        "_id": product_id, "category_id": sub, "category": CATEGORY_NAME[top], "subcategory": CATEGORY_NAME[sub],
+        "name": name, "description": description, "base_price": base_price, "attributes": attributes,
+        "variants": docs, "created_at": created_at,
+    })
+    products.append(product)
+
+
 def build_catalog(ctx: Ctx) -> Catalog:
     rng = ctx.rng
-    n = ctx.volumes["products"]
+    rows = {"product": [], "product_variant": [], "products": []}
+    products, variants = [], []
+    for day, (sub, name, description, base, attributes, options, stocks) in enumerate(STORY_PRODUCTS, 1):
+        add_product(rows, products, variants, sub, name, description, base, attributes, options, stocks, ctx.start + timedelta(days=day, hours=15), STORY_WEIGHT)
+
+    n = max(1, ctx.volumes["products"] - len(STORY_PRODUCTS))
     authors = [ctx.fake.name() for _ in range(max(20, n // 20))]
     subs = rng.choices(list(SUBCATEGORY_SHARE), weights=list(SUBCATEGORY_SHARE.values()), k=n)
     ranks = list(range(1, n + 1))
     rng.shuffle(ranks)
-    rows = {"product": [], "product_variant": [], "products": []}
-    products, variants = [], []
-    for product_id, (sub, created_at, rank) in enumerate(zip(subs, created_times(ctx, n), ranks), 1):
-        prefix, (lo, hi), adjectives, nouns = SUBCATEGORIES[sub]
-        adjective, noun = rng.choice(adjectives), rng.choice(nouns)
-        name = f"{adjective} {noun}"
+    for sub, created_at, rank in zip(subs, created_times(ctx, n), ranks):
+        product_id = len(products) + 1
+        _, (lo, hi), adjectives, nouns = SUBCATEGORIES[sub]
+        noun = rng.choice(nouns)
+        name = f"{rng.choice(adjectives)} {noun}"
         top = PARENT[sub]
         if top == 1:
             attributes, options, description = fashion(ctx, noun)
@@ -188,27 +220,8 @@ def build_catalog(ctx: Ctx) -> Catalog:
         else:
             attributes, options, description = book(ctx, product_id, authors)
         base = price(ctx, lo, hi)
-        product = Product(product_id, sub, created_at, rank ** -POPULARITY_EXPONENT)
-        docs = []
-        for opts, suffix, family, delta in options:
-            variant = Variant(len(variants) + 1, product, base + delta)
-            sku = f"{prefix}-{product_id}" + (f"-{suffix}" if suffix else "")
-            stock = rng.randint(0, 4) if rng.random() < LOW_STOCK_SHARE else rng.randint(5, 250)
-            rows["product_variant"].append({"variant_id": variant.variant_id, "product_id": product_id, "sku": sku, "price": variant.price, "stock_qty": stock})
-            doc = {"variant_id": variant.variant_id, "sku": sku, "price": variant.price}
-            if family:
-                doc["color_family"] = family
-            doc["options"] = opts
-            docs.append(doc)
-            product.variants.append(variant)
-            variants.append(variant)
-        base_price = min(v.price for v in product.variants)
-        rows["product"].append({"product_id": product_id, "category_id": sub, "name": name, "base_price": base_price, "created_at": created_at})
-        rows["products"].append({
-            "_id": product_id, "category_id": sub, "category": CATEGORY_NAME[top], "subcategory": CATEGORY_NAME[sub],
-            "name": name, "description": description, "base_price": base_price, "attributes": attributes,
-            "variants": docs, "created_at": created_at,
-        })
-        products.append(product)
-    by_sub = {sub: Pool([p for p in products if p.category_id == sub]) for sub in SUBCATEGORY_SHARE if any(p.category_id == sub for p in products)}
-    return Catalog(products, variants, Pool(products), by_sub, pick_companions(products, ctx.open), rows)
+        stocks = [rng.randint(0, 4) if rng.random() < LOW_STOCK_SHARE else rng.randint(5, 250) for _ in options]
+        add_product(rows, products, variants, sub, name, description, base, attributes, options, stocks, created_at, rank ** -POPULARITY_EXPONENT)
+    by_created = sorted(products, key=lambda p: p.created_at)
+    by_sub = {sub: Pool([p for p in by_created if p.category_id == sub]) for sub in SUBCATEGORY_SHARE if any(p.category_id == sub for p in products)}
+    return Catalog(products, variants, Pool(by_created), by_sub, pick_companions(products, ctx.open), rows)

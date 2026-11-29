@@ -3,6 +3,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -127,6 +128,38 @@ def test_sarah_is_the_only_sarah(data: Dataset):
     sarah = data.manifest["sarah_user_id"]
     assert sarah == 1
     assert [u["user_id"] for u in data.rows["users"] if u["name"].split()[0] == "Sarah"] == [sarah]
+
+
+def test_sarah_history(generated_dir: Path):
+    data = Dataset(generated_dir)
+    sarah = data.manifest["sarah_user_id"]
+    ago = lambda value: data.now - datetime.fromisoformat(value)
+    assert [p["name"] for p in data.rows["product"][:5]] == [
+        "Linen Summer Dress", "Aero ANC Wireless Headphones", "Glazed Ceramic Vase", "Cast Iron Skillet", "Designing Data Systems",
+    ]
+
+    orders = {o["order_id"]: o for o in data.rows["orders"] if o["user_id"] == sarah}
+    purchases = [o for o in orders.values() if o["order_type"] == "PURCHASE" and ago(o["ordered_at"]) <= timedelta(days=365)]
+    assert len(purchases) >= 5
+    product_of = {v["variant_id"]: v["product_id"] for v in data.rows["product_variant"]}
+    headphones = {p["product_id"] for p in data.rows["product"] if p["category_id"] == 9}
+    assert any(product_of[i["variant_id"]] in headphones for i in data.rows["order_item"] if i["order_id"] in orders)
+
+    returns = [r for r in data.rows["return_request"] if r["order_id"] in orders]
+    assert {r["type"] for r in returns} == {"REFUND", "EXCHANGE"}
+    assert {s["order_id"] for s in data.rows["shipment"]} >= {o["order_id"] for o in orders.values() if o["status"] in ("SHIPPED", "DELIVERED")}
+    assert {h["return_id"] for h in data.rows["return_status_history"]} >= {r["return_id"] for r in returns}
+
+    events = [e for e in data.events if e["meta"]["user_id"] == sarah]
+    viewed = {e["product_id"] for e in events if e["meta"]["type"] == "view" and ago(e["ts"]) <= timedelta(days=182)}
+    assert len(viewed) >= 5
+    chicago = ZoneInfo("America/Chicago")
+    buckets = {datetime.fromisoformat(e["ts"]).astimezone(chicago).hour // 6 for e in events if e["meta"]["type"] == "search" and ago(e["ts"]) <= timedelta(days=30)}
+    assert buckets == {0, 1, 2, 3}
+
+    carts = [c for c in data.rows["cart"] if c["user_id"] == sarah]
+    assert len({c["last_device"] for c in carts}) >= 2
+    assert [c["status"] for c in carts].count("ACTIVE") == 1
 
 
 def test_category_tree(data: Dataset):

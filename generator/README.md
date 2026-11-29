@@ -98,7 +98,63 @@ Every line is one JSON object, UTF-8 (`home décor` is written as is, not `é`).
 | `name` | `Sarah Miller` |
 | `email` | `sarah@example.com` |
 
-No other user has the first name Sarah, so "the user named Sarah" is one row. What her history must contain is in #12; the data checks (#17) verify it.
+No other user has the first name Sarah, so "the user named Sarah" is one row. Her history is written by hand in [`sarah.py`](sarah.py), not drawn at random, so it is the same at every `--scale` and seed. Only the clock moves: every time is "`NOW` − *d* days, at a fixed America/Chicago local time". The data checks (#17) verify it.
+
+**Story products.** Products 1–5 are fixed rows, created in the first week of the window. Other users buy and view them too.
+
+| `product_id` | `name` | Sub category | Variants (`sku`) |
+|---|---|---|---|
+| 1 | `Linen Summer Dress` | dresses | `DRS-1-AQU-{XS..XL}` `59.90`, `DRS-1-CRL-{S,M,L}` `64.90` (`CRL-M` out of stock) |
+| 2 | `Aero ANC Wireless Headphones` | headphones | `HPH-2-BLK`, `HPH-2-NVY` `199.00` |
+| 3 | `Glazed Ceramic Vase` | vases | `VAS-3` `48.00` |
+| 4 | `Cast Iron Skillet` | cookware | `CKW-4-25` `34.50`, `CKW-4-30` `42.50` |
+| 5 | `Designing Data Systems` | technology | `TEC-5-PB` `39.99`, `TEC-5-HC` `54.99` |
+
+**Address and payment.** `address_id` 1 (Chicago, IL, tax `0.0625`). `payment_method_id` 1 is a VISA card ending in 4242, and 2 is a Chase bank account.
+
+**Orders.** Sarah's carts and orders are written before anyone else's, so they have the lowest IDs.
+
+| `order_id` | *d* | Cart (`cart_id`, `last_device`) | Shipping | Pays with | Items | `status` |
+|---|---|---|---|---|---|---|
+| 1 | 330 | 1, LAPTOP | Economy | card | `TEC-5-PB`, `CKW-4-25` | `DELIVERED` |
+| 2 | 250 | 2, TABLET | Standard | card | `HPH-2-BLK` | `DELIVERED` |
+| 3 | 170 | 3, MOBILE | Standard | bank | `VAS-3` | `DELIVERED` |
+| 4 | 95 | 4, DESKTOP | Overnight | card | `CKW-4-30` | `DELIVERED` |
+| 5 | 40 | 5, LAPTOP (headphones added on TABLET) | Expedited | card | `HPH-2-NVY`, `DRS-1-AQU-M`, `VAS-3` | `DELIVERED` |
+| 6 | 6 | 6, MOBILE | Standard | bank | `TEC-5-HC` | `SHIPPED` |
+| 7 | 26 | none (`EXCHANGE`) | Standard | none | `DRS-1-AQU-L` at `0.00` | `DELIVERED` |
+
+Other carts: 7 is `ABANDONED` (*d* 18, MOBILE, `DRS-1-CRL-M`), and 8 is `ACTIVE` (*d* 1, LAPTOP, `VAS-3` added on TABLET a day earlier, then `CKW-4-25`). Every one of her orders has a shipment and status history, and every return has a return status history and a notification.
+
+**Returns.**
+
+| `return_id` | Order | `type` | `reason` | Item | `restocking_fee` | Refund / exchange |
+|---|---|---|---|---|---|---|
+| 1 | 2 | `REFUND` | `Changed my mind` | `HPH-2-BLK` | `29.85` (15%) | refund `181.59`, `COMPLETED` |
+| 2 | 5 | `EXCHANGE` | `Too small` | `DRS-1-AQU-M` → `DRS-1-AQU-L` | `0.00` | `exchange_order_id` 7 |
+
+Both returns are `COMPLETED`.
+
+**Events.** Each cart has a `view` and a `cart_add` per item, on the device the item was added from. Each search is followed by a `click` and a `view` of a product in the same sub category.
+
+| *d* | Chicago time | Bucket | `term` |
+|---|---|---|---|
+| 45, 42 | 14:00, 19:30 | (outside 30 days) | `summer dress`, `linen dress` |
+| 28, 14 | 13:10, 15:45 | afternoon | `summer dress` |
+| 25, 3 | 20:15, 21:05 | evening | `wireless headphones` |
+| 12 | 01:40 | night | `wireless headphones` |
+| 20 | 08:30 | morning | `noise cancelling headphones` |
+| 9 | 02:50 | night | `noise cancelling headphones` |
+| 7 | 10:20 | morning | `ceramic vase` |
+| 5 | 16:30 | afternoon | `cast iron skillet` |
+
+**What the Sarah tasks should return**
+
+- Task 2: 5 products. She has viewed more than 5 distinct products in the past 6 months, and she also has views older than that.
+- Task 6: 9 searches in all four buckets. `wireless headphones` ×3, `summer dress` ×2, `noise cancelling headphones` ×2, `ceramic vase` ×1, `cast iron skillet` ×1.
+- Task 8: orders 1–7.
+- Task 9: the two returns above.
+- Task 10: about 64.7 days across the six `PURCHASE` orders, or 64.8 when counting calendar days ((330 − 6) / 5). The exact value moves a little with `NOW` because the checkout times differ and daylight saving time shifts them. Leave the `EXCHANGE` order out: it is a replacement, not a purchase.
 
 ## Value lists
 
