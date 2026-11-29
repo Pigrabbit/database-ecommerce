@@ -1,0 +1,51 @@
+[
+  {
+    "ts": {"$date": "2026-11-20T19:42:10Z"},
+    "meta": {"user_id": {"$numberLong": "42"}, "type": "search", "device": "TABLET"},
+    "session_id": "6f1c2a9e-3b7d-4e1a-9c55-0d2e8f4b7a10",
+    "term": "wireless headphones",
+    "results_count": 38
+  },
+  {
+    "ts": {"$date": "2026-11-20T19:42:31Z"},
+    "meta": {"user_id": {"$numberLong": "42"}, "type": "click", "device": "TABLET"},
+    "session_id": "6f1c2a9e-3b7d-4e1a-9c55-0d2e8f4b7a10",
+    "product_id": {"$numberLong": "2001"},
+    "source": "search",
+    "position": 2
+  },
+  {
+    "ts": {"$date": "2026-11-20T19:42:32Z"},
+    "meta": {"user_id": {"$numberLong": "42"}, "type": "view", "device": "TABLET"},
+    "session_id": "6f1c2a9e-3b7d-4e1a-9c55-0d2e8f4b7a10",
+    "product_id": {"$numberLong": "2001"},
+    "duration_sec": 95
+  },
+  {
+    "ts": {"$date": "2026-11-20T19:44:07Z"},
+    "meta": {"user_id": {"$numberLong": "42"}, "type": "cart_add", "device": "TABLET"},
+    "session_id": "6f1c2a9e-3b7d-4e1a-9c55-0d2e8f4b7a10",
+    "cart_id": {"$numberLong": "880"},
+    "product_id": {"$numberLong": "2001"},
+    "variant_id": {"$numberLong": "6001"},
+    "quantity": 1
+  },
+  {
+    "ts": {"$date": "2026-11-21T00:15:40Z"},
+    "meta": {"user_id": {"$numberLong": "42"}, "type": "cart_update", "device": "LAPTOP"},
+    "session_id": "b2d74c10-58e3-4f0b-a1c6-7e9f03d25b88",
+    "cart_id": {"$numberLong": "880"},
+    "product_id": {"$numberLong": "1001"},
+    "variant_id": {"$numberLong": "5001"},
+    "quantity": 2
+  },
+  {
+    "ts": {"$date": "2026-11-21T00:17:02Z"},
+    "meta": {"user_id": {"$numberLong": "42"}, "type": "cart_remove", "device": "LAPTOP"},
+    "session_id": "b2d74c10-58e3-4f0b-a1c6-7e9f03d25b88",
+    "cart_id": {"$numberLong": "880"},
+    "product_id": {"$numberLong": "1001"},
+    "variant_id": {"$numberLong": "5001"},
+    "quantity": 1
+  }
+]

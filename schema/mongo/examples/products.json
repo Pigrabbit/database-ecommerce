@@ -1,0 +1,72 @@
+[
+  {
+    "_id": {"$numberLong": "1001"},
+    "category_id": {"$numberLong": "1"},
+    "category": "fashion",
+    "name": "Linen Summer Dress",
+    "description": "Lightweight A-line summer dress in breathable linen.",
+    "base_price": {"$numberDecimal": "59.90"},
+    "attributes": {"material": "linen", "care": "hand wash cold", "fit": "regular", "season": "summer"},
+    "variants": [
+      {"variant_id": {"$numberLong": "5001"}, "sku": "DRS-1001-AQU-M", "price": {"$numberDecimal": "59.90"}, "color_family": "blue", "options": {"color": "aqua-blue", "size": "M"}},
+      {"variant_id": {"$numberLong": "5002"}, "sku": "DRS-1001-AQU-L", "price": {"$numberDecimal": "59.90"}, "color_family": "blue", "options": {"color": "aqua-blue", "size": "L"}},
+      {"variant_id": {"$numberLong": "5003"}, "sku": "DRS-1001-CRL-M", "price": {"$numberDecimal": "64.90"}, "color_family": "red", "options": {"color": "coral", "size": "M"}}
+    ],
+    "created_at": {"$date": "2026-03-14T09:30:00Z"}
+  },
+  {
+    "_id": {"$numberLong": "2001"},
+    "category_id": {"$numberLong": "2"},
+    "category": "headphones",
+    "name": "Aero ANC Wireless Headphones",
+    "description": "Over-ear wireless headphones with active noise cancelling.",
+    "base_price": {"$numberDecimal": "199.00"},
+    "attributes": {"battery_life_h": 30, "connectivity": "bluetooth", "bluetooth_version": "5.3", "weight_g": 250, "noise_cancelling": true},
+    "variants": [
+      {"variant_id": {"$numberLong": "6001"}, "sku": "HPH-2001-BLK", "price": {"$numberDecimal": "199.00"}, "color_family": "black", "options": {"color": "black"}},
+      {"variant_id": {"$numberLong": "6002"}, "sku": "HPH-2001-NVY", "price": {"$numberDecimal": "199.00"}, "color_family": "blue", "options": {"color": "navy"}}
+    ],
+    "created_at": {"$date": "2026-01-20T15:00:00Z"}
+  },
+  {
+    "_id": {"$numberLong": "3001"},
+    "category_id": {"$numberLong": "3"},
+    "category": "home décor",
+    "name": "Glazed Ceramic Vase",
+    "description": "Hand-glazed stoneware vase for fresh or dried flowers.",
+    "base_price": {"$numberDecimal": "48.00"},
+    "attributes": {"dimensions_cm": {"h": 30, "w": 15, "d": 15}, "material": "ceramic", "ceramic_type": "stoneware", "weight_g": 1200, "care": "wipe with a damp cloth"},
+    "variants": [
+      {"variant_id": {"$numberLong": "7001"}, "sku": "VAS-3001", "price": {"$numberDecimal": "48.00"}, "options": {}}
+    ],
+    "created_at": {"$date": "2025-12-02T11:15:00Z"}
+  },
+  {
+    "_id": {"$numberLong": "4001"},
+    "category_id": {"$numberLong": "4"},
+    "category": "kitchen",
+    "name": "Cast Iron Skillet",
+    "description": "Pre-seasoned cast iron skillet for stovetop and oven.",
+    "base_price": {"$numberDecimal": "34.50"},
+    "attributes": {"material": "cast iron", "capacity_l": 2.5, "dishwasher_safe": false, "weight_g": 2300},
+    "variants": [
+      {"variant_id": {"$numberLong": "8001"}, "sku": "SKL-4001-25", "price": {"$numberDecimal": "34.50"}, "options": {"diameter_cm": 25}},
+      {"variant_id": {"$numberLong": "8002"}, "sku": "SKL-4001-30", "price": {"$numberDecimal": "42.50"}, "options": {"diameter_cm": 30}}
+    ],
+    "created_at": {"$date": "2026-05-08T08:45:00Z"}
+  },
+  {
+    "_id": {"$numberLong": "5001"},
+    "category_id": {"$numberLong": "5"},
+    "category": "books",
+    "name": "Designing Data Systems",
+    "description": "A practical guide to databases and distributed systems.",
+    "base_price": {"$numberDecimal": "39.99"},
+    "attributes": {"author": "J. Doe", "isbn": "9780000000001", "pages": 560, "language": "en"},
+    "variants": [
+      {"variant_id": {"$numberLong": "9001"}, "sku": "BOK-5001-PB", "price": {"$numberDecimal": "39.99"}, "options": {"format": "paperback"}},
+      {"variant_id": {"$numberLong": "9002"}, "sku": "BOK-5001-HC", "price": {"$numberDecimal": "54.99"}, "options": {"format": "hardcover"}}
+    ],
+    "created_at": {"$date": "2026-07-01T10:00:00Z"}
+  }
+]
