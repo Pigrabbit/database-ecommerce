@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from generator.commerce import Commerce
-from generator.config import CARRIERS, SHIPPING_OPTIONS
+from generator.config import CARRIERS, SARAH_ID, SHIPPING_OPTIONS
 from generator.context import Ctx
 
 ORDER_SAMPLE = 0.01
@@ -34,8 +34,10 @@ def build_fulfillment(ctx: Ctx, commerce: Commerce) -> dict[str, list[dict]]:
             "status": "SENT" if sent else "FAILED", "created_at": created_at, "sent_at": ctx.clamp(created_at + timedelta(seconds=1)) if sent else None,
         })
 
-    eligible = [o for o in commerce.orders if o.status in ("PARTIALLY_SHIPPED", "SHIPPED", "DELIVERED")]
-    sample = sorted(rng.sample(eligible, min(len(eligible), max(5, round(len(commerce.orders) * ORDER_SAMPLE)))), key=lambda o: o.order_id)
+    shipped = [o for o in commerce.orders if o.status in ("PARTIALLY_SHIPPED", "SHIPPED", "DELIVERED")]
+    story = [o for o in shipped if o.user_id == SARAH_ID]
+    eligible = [o for o in shipped if o.user_id != SARAH_ID]
+    sample = sorted(story + rng.sample(eligible, min(len(eligible), max(5, round(len(commerce.orders) * ORDER_SAMPLE)))), key=lambda o: o.order_id)
     for order in sample:
         _, _, min_days, max_days, _ = SHIPPING_OPTIONS[order.shipping_option_id]
         shipment_id = len(rows["shipment"]) + 1
@@ -68,8 +70,9 @@ def build_fulfillment(ctx: Ctx, commerce: Commerce) -> dict[str, list[dict]]:
         notify(order.user_id, order.order_id, None, "ORDER_STATUS", order.order_id, "PAID", "EMAIL", order.ordered_at + timedelta(seconds=3))
         notify(order.user_id, order.order_id, None, "SHIPMENT_STATUS", shipment_id, status, "PUSH", delivered_at or shipped_at)
 
-    returns = commerce.returns
-    for ret in sorted(rng.sample(returns, min(len(returns), max(3, round(len(returns) * RETURN_SAMPLE)))), key=lambda r: r.return_id):
+    story = [r for r in commerce.returns if r.user_id == SARAH_ID]
+    returns = [r for r in commerce.returns if r.user_id != SARAH_ID]
+    for ret in sorted(story + rng.sample(returns, min(len(returns), max(3, round(len(returns) * RETURN_SAMPLE)))), key=lambda r: r.return_id):
         path = ["REQUESTED", "REJECTED"] if ret.status == "REJECTED" else RETURN_PATH[: RETURN_PATH.index(ret.status) + 1]
         end = ret.completed_at or ctx.now
         times = sorted(ctx.between(ret.requested_at, end) for _ in path[1:])

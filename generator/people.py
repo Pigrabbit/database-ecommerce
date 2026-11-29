@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 
 from generator.config import BANKS, CARD_BRANDS, SARAH_EMAIL, SARAH_ID, SARAH_NAME, TAX_RATES
 from generator.context import Ctx
+from generator.sarah import ADDRESS, PAYMENT_METHODS
 
 BCRYPT_ALPHABET = "./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 NO_ORDER_SHARE = 0.05
@@ -46,7 +47,17 @@ def build_people(ctx: Ctx) -> People:
 
     sarah_created = ctx.start + timedelta(days=5)
     rows["users"].append({"user_id": SARAH_ID, "email": SARAH_EMAIL, "name": SARAH_NAME, "password_hash": password_hash(ctx), "created_at": sarah_created})
-    users = [User(SARAH_ID, sarah_created, max(sarah_created, ctx.open), 1.0, True)]
+    sarah = User(SARAH_ID, sarah_created, max(sarah_created, ctx.open), 1.0, True)
+    rows["address"].append({"address_id": 1, "user_id": SARAH_ID} | ADDRESS)
+    sarah.addresses.append((1, ADDRESS["state"]))
+    for payment_method_id, (days, method) in enumerate(PAYMENT_METHODS, 1):
+        card = method["type"] == "CARD"
+        rows["payment_method"].append({
+            "payment_method_id": payment_method_id, "user_id": SARAH_ID, **method, "exp_year": ctx.now.year + 3 if card else None,
+            "created_at": sarah_created + timedelta(days=days, minutes=10),
+        })
+        sarah.payment_methods.append(payment_method_id)
+    users = [sarah]
 
     span = ctx.now - timedelta(days=1) - ctx.start
     for user_id in range(2, ctx.volumes["users"] + 1):

@@ -2,8 +2,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
 
+from generator import sarah
 from generator.catalog import Catalog, Variant
-from generator.config import RETURN_POLICIES, RETURN_REASONS, SHIPPING_OPTIONS, TAX_RATES
+from generator.config import RETURN_POLICIES, RETURN_REASONS, SARAH_ID, SHIPPING_OPTIONS, TAX_RATES
 from generator.context import Ctx, money
 from generator.people import People, User
 
@@ -38,6 +39,7 @@ class Order:
     ordered_at: datetime
     status: str
     shipping_option_id: int
+    address: tuple[int, str]
     items: list[tuple[int, int]] = field(default_factory=list)
 
 
@@ -56,6 +58,7 @@ class Commerce:
     open_carts: list[Cart]
     orders: list[Order]
     returns: list[Return]
+    sarah: list[tuple[Cart, list[str]]]
     rows: dict[str, list[dict]]
 
 
@@ -88,6 +91,7 @@ class Builder:
         self.ctx = ctx
         self.rng = ctx.rng
         self.people = people
+        self.users = {u.user_id: u for u in people.users}
         self.catalog = catalog
         self.rows = {table: [] for table in TABLES}
         self.carts_by_id: dict[int, Cart] = {}
@@ -109,10 +113,11 @@ class Builder:
                     lines.setdefault(self.rng.choice(companion.variants), 1)
         return list(lines.items())
 
-    def add_cart(self, user_id: int, status: str, created_at: datetime, updated_at: datetime, lines: list[tuple[Variant, int]]) -> Cart:
+    def add_cart(self, user_id: int, status: str, created_at: datetime, updated_at: datetime, lines: list[tuple[Variant, int]],
+                 device: str | None = None, added: list[datetime] | None = None) -> Cart:
         cart_id = len(self.rows["cart"]) + 1
-        device = self.ctx.device()
-        added = sorted(self.ctx.between(created_at, updated_at) for _ in lines)
+        device = device or self.ctx.device()
+        added = added or sorted(self.ctx.between(created_at, updated_at) for _ in lines)
         items = [CartItem(variant, quantity, at) for (variant, quantity), at in zip(lines, added)]
         self.rows["cart"].append({"cart_id": cart_id, "user_id": user_id, "status": status, "last_device": device, "created_at": created_at, "updated_at": updated_at})
         for item in items:
@@ -121,8 +126,9 @@ class Builder:
         self.carts_by_id[cart_id] = cart
         return cart
 
-    def add_order(self, user: User, cart_id: int | None, address: tuple[int, str], shipping_option_id: int, ordered_at: datetime, lines: list[tuple[Variant, int, Decimal]]) -> Order:
-        order = Order(len(self.rows["orders"]) + 1, user.user_id, ordered_at, order_status(self.ctx, ordered_at), shipping_option_id)
+    def add_order(self, user: User, cart_id: int | None, address: tuple[int, str], shipping_option_id: int, ordered_at: datetime,
+                  lines: list[tuple[Variant, int, Decimal]], status: str | None = None, payment_method_id: int | None = None) -> Order:
+        order = Order(len(self.rows["orders"]) + 1, user.user_id, ordered_at, status or order_status(self.ctx, ordered_at), shipping_option_id, address)
         rate = TAX_RATES[address[1]]
         subtotal = tax = ZERO
         for variant, quantity, unit_price in lines:
@@ -141,13 +147,13 @@ class Builder:
             "ordered_at": ordered_at,
         })
         if cart_id is not None:
-            self.add_payments(user, order.order_id, subtotal + tax + fee, ordered_at)
+            self.add_payments(user, order.order_id, subtotal + tax + fee, ordered_at, payment_method_id)
         self.orders.append(order)
         return order
 
-    def add_payments(self, user: User, order_id: int, total: Decimal, ordered_at: datetime) -> None:
-        methods = user.payment_methods
-        attempts = ["DECLINED", "APPROVED"] if self.rng.random() < 0.02 else ["APPROVED"]
+    def add_payments(self, user: User, order_id: int, total: Decimal, ordered_at: datetime, method: int | None = None) -> None:
+        methods = [method] if method else user.payment_methods
+        attempts = ["APPROVED"] if method or self.rng.random() >= 0.02 else ["DECLINED", "APPROVED"]
         for i, status in enumerate(attempts):
             payment_id = len(self.rows["payment"]) + 1
             created_at = self.ctx.clamp(ordered_at + timedelta(seconds=i * 30))
@@ -193,11 +199,46 @@ class Builder:
             carts.append(self.add_cart(user.user_id, "ACTIVE", created_at, updated_at, self.pick_lines(created_at, rng.randint(1, 4))))
         return carts
 
+    def add_return(self, order: Order, items: list[dict], quantities: list[int], kind: str, reason: str, shipping_option_id: int | None,
+                   requested_at: datetime, status: str, completed_at: datetime | None,
+                   exchange_variants: list[Variant] | None = None, exchange_at: datetime | None = None, exchange_status: str | None = None) -> None:
+        ctx, rng = self.ctx, self.rng
+        refund = kind == "REFUND"
+        return_id = len(self.rows["return_request"]) + 1
+        exchange_order_id = None
+        fee = ZERO
+        if refund:
+            fee = money(sum((q * item["unit_price"] * RETURN_POLICIES[item["variant"].product.top_id][1] for q, item in zip(quantities, items)), Decimal(0)))
+        else:
+            lines = [(v, q, ZERO) for v, q in zip(exchange_variants, quantities)]
+            exchange_order_id = self.add_order(self.users[order.user_id], None, order.address, 1, exchange_at, lines, exchange_status).order_id
+        self.rows["return_request"].append({
+            "return_id": return_id, "order_id": order.order_id, "type": kind, "status": status,
+            "reason": reason, "return_shipping_option_id": shipping_option_id,
+            "return_tracking_number": f"1Z999AA1{return_id:010d}" if shipping_option_id and status != "REQUESTED" else None,
+            "restocking_fee": fee, "exchange_order_id": exchange_order_id, "requested_at": requested_at, "completed_at": completed_at,
+        })
+        for item, quantity, exchange_variant in zip(items, quantities, exchange_variants or [None] * len(items)):
+            self.rows["return_item"].append({
+                "return_item_id": len(self.rows["return_item"]) + 1, "return_id": return_id, "order_item_id": item["order_item_id"],
+                "quantity": quantity, "exchange_variant_id": exchange_variant.variant_id if exchange_variant else None,
+            })
+        if refund and status in ("RECEIVED", "COMPLETED"):
+            gross = sum(q * (item["unit_price"] + item["tax_amount"] / item["quantity"]) for q, item in zip(quantities, items))
+            refund_id = len(self.rows["refund"]) + 1
+            done = status == "COMPLETED"
+            created_at = max(requested_at, completed_at - timedelta(seconds=rng.randint(0, 2 * 86400))) if done else ctx.between(requested_at, ctx.now)
+            self.rows["refund"].append({
+                "refund_id": refund_id, "return_id": return_id, "payment_id": self.payment_of[order.order_id],
+                "amount": money(gross - fee), "status": "COMPLETED" if done else "PENDING",
+                "provider_refund_id": f"re_{refund_id:010d}{ctx.hex(12)}" if done else None,
+                "created_at": created_at, "completed_at": completed_at,
+            })
+        self.returns.append(Return(return_id, order.user_id, status, requested_at, completed_at))
+
     def add_returns(self) -> None:
         ctx, rng = self.ctx, self.rng
-        users = {u.user_id: u for u in self.people.users}
-        addresses = {row["order_id"]: row["address_id"] for row in self.rows["orders"]}
-        candidates = [o for o in self.orders if o.status == "DELIVERED" and rng.random() < RETURN_SHARE]
+        candidates = [o for o in self.orders if o.status == "DELIVERED" and o.user_id != SARAH_ID and rng.random() < RETURN_SHARE]
         for order in candidates:
             refund = rng.random() < REFUND_SHARE
             lines = rng.sample(order.items, min(len(order.items), rng.choice([1, 1, 2]) if refund else 1))
@@ -210,48 +251,49 @@ class Builder:
             kind = "REFUND" if refund else "EXCHANGE"
             status = return_status(ctx, requested_at, refund)
             completed_at = ctx.clamp(requested_at + timedelta(seconds=rng.randint(5 * 86400, 12 * 86400))) if status == "COMPLETED" else None
-            return_id = len(self.rows["return_request"]) + 1
             quantities = [rng.randint(1, item["quantity"]) for item in items]
-            exchange_order_id = None
-            exchange_variants: list[Variant | None] = [None] * len(items)
-            fee = ZERO
-            if refund:
-                fee = money(sum((q * item["unit_price"] * RETURN_POLICIES[item["variant"].product.top_id][1] for q, item in zip(quantities, items)), Decimal(0)))
-            else:
+            exchange_variants = exchange_at = None
+            if not refund:
                 exchange_variants = [rng.choice([v for v in item["variant"].product.variants if v is not item["variant"]] or [item["variant"]]) for item in items]
-                ordered_at = ctx.clamp(requested_at + timedelta(seconds=rng.randint(86400, 3 * 86400)))
-                address = next(a for a in users[order.user_id].addresses if a[0] == addresses[order.order_id])
-                exchange = self.add_order(users[order.user_id], None, address, 1, ordered_at, [(v, q, ZERO) for v, q in zip(exchange_variants, quantities)])
-                exchange_order_id = exchange.order_id
+                exchange_at = ctx.clamp(requested_at + timedelta(seconds=rng.randint(86400, 3 * 86400)))
             shipping_option_id = 1 if rng.random() < 0.9 else None
-            self.rows["return_request"].append({
-                "return_id": return_id, "order_id": order.order_id, "type": kind, "status": status,
-                "reason": rng.choice(RETURN_REASONS[kind]), "return_shipping_option_id": shipping_option_id,
-                "return_tracking_number": f"1Z999AA1{return_id:010d}" if shipping_option_id and status != "REQUESTED" else None,
-                "restocking_fee": fee, "exchange_order_id": exchange_order_id, "requested_at": requested_at, "completed_at": completed_at,
-            })
-            for item, quantity, exchange_variant in zip(items, quantities, exchange_variants):
-                self.rows["return_item"].append({
-                    "return_item_id": len(self.rows["return_item"]) + 1, "return_id": return_id, "order_item_id": item["order_item_id"],
-                    "quantity": quantity, "exchange_variant_id": exchange_variant.variant_id if exchange_variant else None,
-                })
-            if refund and status in ("RECEIVED", "COMPLETED"):
-                gross = sum(q * (item["unit_price"] + item["tax_amount"] / item["quantity"]) for q, item in zip(quantities, items))
-                refund_id = len(self.rows["refund"]) + 1
-                done = status == "COMPLETED"
-                created_at = max(requested_at, completed_at - timedelta(seconds=rng.randint(0, 2 * 86400))) if done else ctx.between(requested_at, ctx.now)
-                self.rows["refund"].append({
-                    "refund_id": refund_id, "return_id": return_id, "payment_id": self.payment_of[order.order_id],
-                    "amount": money(gross - fee), "status": "COMPLETED" if done else "PENDING",
-                    "provider_refund_id": f"re_{refund_id:010d}{ctx.hex(12)}" if done else None,
-                    "created_at": created_at, "completed_at": completed_at,
-                })
-            self.returns.append(Return(return_id, order.user_id, status, requested_at, completed_at))
+            self.add_return(order, items, quantities, kind, rng.choice(RETURN_REASONS[kind]), shipping_option_id,
+                            requested_at, status, completed_at, exchange_variants, exchange_at)
+
+    def story_cart(self, status: str, anchor: datetime, lines: list[tuple], skus: dict[str, Variant]) -> tuple[Cart, list[str]]:
+        added = [anchor - timedelta(minutes=before) for _, _, before, _ in lines]
+        devices = [device for *_, device in lines]
+        cart = self.add_cart(SARAH_ID, status, added[0] - timedelta(minutes=2), anchor, [(skus[sku], quantity) for sku, quantity, _, _ in lines], devices[-1], added)
+        return cart, devices
+
+    def sarah(self) -> list[tuple[Cart, list[str]]]:
+        ctx = self.ctx
+        user = self.users[SARAH_ID]
+        story_ids = {p.product_id for p in self.catalog.products[: len(sarah.STORY_PRODUCTS)]}
+        skus = {row["sku"]: self.catalog.variants[row["variant_id"] - 1] for row in self.catalog.rows["product_variant"] if row["product_id"] in story_ids}
+        carts, orders = [], []
+        for days, (hour, minute), shipping_option_id, payment_method_id, status, lines in sarah.ORDERS:
+            ordered_at = sarah.local(ctx, days, hour, minute)
+            cart, devices = self.story_cart("CONVERTED", ordered_at, lines, skus)
+            lines = [(item.variant, item.quantity, item.variant.price) for item in cart.items]
+            orders.append(self.add_order(user, cart.cart_id, user.addresses[0], shipping_option_id, ordered_at, lines, status, payment_method_id))
+            carts.append((cart, devices))
+        for status, days, (hour, minute), lines in sarah.CARTS:
+            carts.append(self.story_cart(status, sarah.local(ctx, days, hour, minute), lines, skus))
+        for index, kind, reason, sku, quantity, exchange_sku, after, takes in sarah.RETURNS:
+            order = orders[index]
+            item = next(self.items_by_id[i] for i, _ in order.items if self.items_by_id[i]["variant"] is skus[sku])
+            requested_at = order.ordered_at + timedelta(days=after)
+            exchange = [skus[exchange_sku]] if exchange_sku else None
+            self.add_return(order, [item], [quantity], kind, reason, 1, requested_at, "COMPLETED", requested_at + timedelta(days=takes),
+                            exchange, requested_at + timedelta(days=sarah.EXCHANGE_AFTER_DAYS), "DELIVERED")
+        return carts
 
 
 def build_commerce(ctx: Ctx, people: People, catalog: Catalog) -> Commerce:
     builder = Builder(ctx, people, catalog)
+    story = builder.sarah()
     converted = builder.purchases()
     open_carts = builder.open_carts()
     builder.add_returns()
-    return Commerce(converted, open_carts, builder.orders, builder.returns, builder.rows)
+    return Commerce(converted, open_carts, builder.orders, builder.returns, story, builder.rows)

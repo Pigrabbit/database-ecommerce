@@ -2,7 +2,8 @@ from datetime import datetime, timedelta
 
 from generator.catalog import Catalog, Product
 from generator.commerce import Cart, Commerce
-from generator.config import CLICK_SOURCES, SEARCH_TERMS, SUBCATEGORY_SHARE
+from generator import sarah
+from generator.config import CLICK_SOURCES, SARAH_ID, SEARCH_TERMS, SUBCATEGORY_SHARE
 from generator.context import Ctx
 from generator.encode import dumps
 from generator.people import People
@@ -48,6 +49,26 @@ class Events:
                 emit(added, "cart_add", **ids, quantity=1)
                 emit(ctx.between(added, cart.updated_at), "cart_remove", **ids, quantity=1)
 
+    def sarah(self, carts: list[tuple[Cart, list[str]]]) -> None:
+        ctx, rng = self.ctx, self.rng
+        for cart, devices in carts:
+            last = None
+            for item, device in zip(cart.items, devices):
+                if device != last:
+                    session, last = ctx.session_id(), device
+                product = item.variant.product
+                self.emit(item.added_at - timedelta(seconds=rng.randint(30, 240)), SARAH_ID, "view", device, session, product_id=product.product_id, duration_sec=self.duration())
+                self.emit(item.added_at, SARAH_ID, "cart_add", device, session, cart_id=cart.cart_id, product_id=product.product_id,
+                          variant_id=item.variant.variant_id, quantity=item.quantity)
+        for days, (hour, minute), device, term, sub in sarah.SEARCHES:
+            ts, session = sarah.local(ctx, days, hour, minute), ctx.session_id()
+            self.emit(ts, SARAH_ID, "search", device, session, term=term, results_count=rng.randint(8, 120))
+            product = self.catalog.by_sub[sub].pick(rng, ts)
+            ts += timedelta(seconds=rng.randint(5, 40))
+            self.emit(ts, SARAH_ID, "click", device, session, product_id=product.product_id, source="search", position=rng.randint(1, 8))
+            ts += timedelta(seconds=rng.randint(1, 5))
+            self.emit(ts, SARAH_ID, "view", device, session, product_id=product.product_id, duration_sec=self.duration())
+
     def browse_session(self, user_id: int, start: datetime, budget: int) -> int:
         ctx, rng = self.ctx, self.rng
         session, device = ctx.session_id(), ctx.device()
@@ -90,6 +111,7 @@ def build_events(ctx: Ctx, people: People, catalog: Catalog, commerce: Commerce)
     rng = ctx.rng
     target = ctx.volumes["events"]
     events = Events(ctx, catalog)
+    events.sarah(commerce.sarah)
     converted = list(commerce.converted)
     rng.shuffle(converted)
     for cart in commerce.open_carts + converted:
