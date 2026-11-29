@@ -4,11 +4,12 @@ target.createCollection("products", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["_id", "category_id", "category", "name", "base_price", "attributes", "variants", "created_at"],
+      required: ["_id", "category_id", "category", "subcategory", "name", "base_price", "attributes", "variants", "created_at"],
       properties: {
         _id: { bsonType: "long" },
         category_id: { bsonType: "long" },
         category: { bsonType: "string" },
+        subcategory: { bsonType: "string" },
         name: { bsonType: "string" },
         description: { bsonType: "string" },
         base_price: { bsonType: "decimal" },
@@ -37,8 +38,8 @@ target.createCollection("products", {
 });
 
 target.products.createIndex(
-  { name: "text", category: "text", description: "text" },
-  { name: "products_text", weights: { name: 10, category: 5, description: 1 }, default_language: "english" },
+  { name: "text", category: "text", subcategory: "text", description: "text" },
+  { name: "products_text", weights: { name: 10, subcategory: 5, category: 3, description: 1 }, default_language: "english" },
 );
 
 target.createCollection("events", {
