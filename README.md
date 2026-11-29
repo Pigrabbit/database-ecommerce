@@ -41,6 +41,7 @@ All four containers (`ecom-mysql`, `ecom-mongo`, `ecom-redis`, `ecom-neo4j`) sho
 
 - Stop: `docker compose down` (data is kept in named volumes)
 - Reset: `docker compose down -v` wipes all data. Init scripts (schemas) run only on an empty volume, so reset after changing them.
+- MySQL tables are created on first start from [`schema/mysql/schema.sql`](schema/mysql/schema.sql). ERD: [`docs/report/erd.md`](docs/report/erd.md).
 - Port already in use: stop other database containers, or change `*_PORT` in `.env`.
 
 ### Connect with a GUI client
@@ -98,6 +99,7 @@ uv export --format requirements-txt --no-hashes -o requirements.txt
 
 | Folder | What goes there |
 |---|---|
+| `schema/` | Schemas and init scripts per store, mounted into the containers: `schema/mysql/` |
 | `db/` | Connection helpers: `mysql_conn()`, `mongo_db()`, `redis_client()`, `neo4j_driver()`. They read `.env`, and fall back to the `.env.example` defaults |
 | `generator/` | Data generator, writes JSONL to `data/` (gitignored) |
 | `loaders/` | One loader per store: `loaders/<store>.py`, run with `python -m loaders.<store>` (`mysql`, `mongo`, `redis`, `neo4j`) |
