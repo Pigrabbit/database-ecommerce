@@ -177,7 +177,7 @@ When one store's query needs another store's result, build it inside `run()`. Fr
 
 ```python
 def run() -> list[dict]:
-    rows = LOW_STOCK.run()
+    rows = LOW_STOCK_SQL.run()
     product_ids = sorted({row["product_id"] for row in rows})
     docs = MongoFind("products", {"_id": {"$in": product_ids}}, {"variants.variant_id": 1, "variants.options": 1}).run()
     options = {v["variant_id"]: v["options"] for doc in docs for v in doc["variants"]}
