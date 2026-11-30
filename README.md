@@ -103,10 +103,13 @@ Generate the data, then load each store. Every loader clears its store first, so
 ```bash
 uv run python -m generator                          # writes data/
 uv run python -m loaders.mysql                      # about 1M rows, ~15s
+uv run python -m loaders.mongo                      # about 555k documents, ~15s
 uv run python -m loaders.mysql --data generator/samples   # small hand-written dataset
 ```
 
 The MySQL loader inserts tables in `CREATE TABLE` order of `schema.sql` (FK order) with foreign key checks on, keeping the generator's IDs. If MySQL has no tables, the volume predates the schema: run `docker compose down -v` (see Setup).
+
+The MongoDB loader empties `products` and `events` with `delete_many({})`, which keeps the validator, indexes, and time-series options, then inserts the documents with the types in [`schema/mongo/README.md`](schema/mongo/README.md#types). It stops before changing anything if a collection was not created by `init.js`. If the volume predates the current `init.js`, run `docker compose down -v` and reload every store.
 
 ## Code layout and conventions
 
