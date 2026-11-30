@@ -18,16 +18,17 @@ def env(key: str, default: str) -> str:
     return os.getenv(key, default)
 
 
-def mysql_conn() -> pymysql.connections.Connection:
-    return pymysql.connect(
-        host=HOST,
-        port=int(env("MYSQL_PORT", "3306")),
-        user=env("MYSQL_USER", "ecom"),
-        password=env("MYSQL_PASSWORD", "ecom"),
-        database=env("MYSQL_DATABASE", "ecommerce"),
-        charset="utf8mb4",
-        cursorclass=pymysql.cursors.DictCursor,
-    )
+def mysql_conn(**overrides: object) -> pymysql.connections.Connection:
+    options = {
+        "host": HOST,
+        "port": int(env("MYSQL_PORT", "3306")),
+        "user": env("MYSQL_USER", "ecom"),
+        "password": env("MYSQL_PASSWORD", "ecom"),
+        "database": env("MYSQL_DATABASE", "ecommerce"),
+        "charset": "utf8mb4",
+        "cursorclass": pymysql.cursors.DictCursor,
+    }
+    return pymysql.connect(**{**options, **overrides})
 
 
 @cache

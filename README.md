@@ -96,6 +96,18 @@ uv add <package>            # or: uv add --dev <package>
 uv export --format requirements-txt --no-hashes -o requirements.txt
 ```
 
+## Load data
+
+Generate the data, then load each store. Every loader clears its store first, so rerunning gives the same result, and ends with a row count per table or collection (file vs. database) that exits non-zero on a mismatch.
+
+```bash
+uv run python -m generator                          # writes data/
+uv run python -m loaders.mysql                      # about 1M rows, ~15s
+uv run python -m loaders.mysql --data generator/samples   # small hand-written dataset
+```
+
+The MySQL loader inserts tables in `CREATE TABLE` order of `schema.sql` (FK order) with foreign key checks on, keeping the generator's IDs. If MySQL has no tables, the volume predates the schema: run `docker compose down -v` (see Setup).
+
 ## Code layout and conventions
 
 | Folder | What goes there |
@@ -185,17 +197,6 @@ from queries import task03
 def test_all_variants_low_stock():
     assert all(row["stock"] < 5 for row in task03.run())
 ```
-
-### CI
-
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and every push to `main`. It starts the four databases with `docker compose up --wait` using the `.env.example` defaults, runs `python -m db.smoke`, then runs `pytest`. CI sets `REQUIRE_DB=1`, so a `db` test fails instead of being skipped when a database is unreachable. To run the tests the same way locally:
-
-```bash
-docker compose up -d --wait
-REQUIRE_DB=1 uv run pytest
-```
-
-If a run fails, the "Show container status and logs" step prints `docker compose logs` for every container.
 
 ## Contributing
 
