@@ -4,7 +4,7 @@ Redis holds three kinds of data from the 1.6 data flow in the [design draft](../
 
 | Key | Type | Holds | TTL | Source of truth |
 |---|---|---|---|---|
-| `recent:{user_id}` | sorted set | Products the user viewed, newest last view first | none (entries trimmed) | MongoDB `events` (`view`) |
+| `recent:{user_id}` | sorted set | Products the user viewed, newest last view first | 180 days after the last view | MongoDB `events` (`view`) |
 | `stock:{variant_id}` | string (integer) | `stock_qty` for display | 300 s | MySQL `product_variant.stock_qty` |
 | `session:{session_id}` | hash | Who is logged in, on which device | 30 min idle | Redis |
 
@@ -25,6 +25,7 @@ Connect with `db.redis_client()` (`decode_responses=True`, so values come back a
 | Member | `product_id` |
 | Score | Time of the user's last view of that product, epoch seconds |
 | Size | At most 100 members, all from the past 180 days |
+| TTL | 180 days, reset on every view |
 | Written by | App on every product view; loader (#15) from MongoDB `view` events |
 
 Each product appears once. Viewing it again overwrites the score with the newer time, so it moves to the front. Task 2 asks for the last five *products*, so this gives distinct products without any filtering.
@@ -35,9 +36,12 @@ On every view the app runs, in one pipeline:
 ZADD recent:{user_id} {ts} {product_id}
 ZREMRANGEBYSCORE recent:{user_id} -inf ({ts - 15552000}
 ZREMRANGEBYRANK recent:{user_id} 0 -101
+EXPIRE recent:{user_id} 15552000
 ```
 
 The second command drops views older than 180 days, and the third keeps the 100 newest. Both bound memory per user. Nothing reads more than 5.
+
+The trims only run when the user views something, so they never touch a user who stopped visiting. The `EXPIRE` covers that case: the key disappears 180 days after the last view, which is exactly when its newest entry would leave the window anyway.
 
 ### Task 2: Sarah's last five viewed, past six months
 
@@ -50,13 +54,13 @@ ZRANGE recent:1 +inf (1780444800 BYSCORE REV LIMIT 0 5 WITHSCORES
 
 `1780444800` is `now − 15552000`. `BYSCORE REV` walks from the newest score down, so the result is ordered most recent first. On Redis older than 6.2 the same query is `ZREVRANGEBYSCORE recent:1 +inf (1780444800 LIMIT 0 5 WITHSCORES`.
 
-The score filter keeps the result right even if a user has not viewed anything for months and the trim has not run since. The query returns `product_id`s and view times. Names come from MongoDB `products` if the output needs them.
+The score filter keeps the result right even if a user has not viewed anything for months, so older entries are still in the set until the key expires. The query returns `product_id`s and view times. Names come from MongoDB `products` if the output needs them.
 
 Cost: O(log N + 5) with N ≤ 100, so well under a millisecond.
 
 ### Rebuild
 
-From MongoDB `events` where `meta.type = "view"` and `ts ≥ now − 180 days`: keep the latest `ts` per (`user_id`, `product_id`), `ZADD` them, then trim to 100 per user. This is what the loader does.
+From MongoDB `events` where `meta.type = "view"` and `ts ≥ now − 180 days`: keep the latest `ts` per (`user_id`, `product_id`), `ZADD` them, trim to 100 per user, and `EXPIREAT recent:{user_id} {newest ts + 15552000}` so the key expires when it would have if the app had written it. This is what the loader does.
 
 ## `stock:{variant_id}`
 
