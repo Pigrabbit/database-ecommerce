@@ -7,7 +7,6 @@ Redis holds three kinds of data from the 1.6 data flow in the [design draft](../
 | `recent:{user_id}` | sorted set | Products the user viewed, newest last view first | none (entries trimmed) | MongoDB `events` (`view`) |
 | `stock:{variant_id}` | string (integer) | `stock_qty` for display | 300 s | MySQL `product_variant.stock_qty` |
 | `session:{session_id}` | hash | Who is logged in, on which device | 30 min idle | Redis |
-| `user_sessions:{user_id}` | set | The user's open `session_id`s | 7 days | Redis |
 
 Connect with `db.redis_client()` (`decode_responses=True`, so values come back as `str`).
 
@@ -90,22 +89,16 @@ The TTL bounds how stale a value can be if the app crashes between the MySQL com
 ```
 HSET session:6f1c2a9e-... user_id 1 device TABLET created_at 2026-11-26T20:42:00Z last_seen_at 2026-11-26T20:44:00Z
 EXPIRE session:6f1c2a9e-... 1800
-SADD user_sessions:1 6f1c2a9e-...
-EXPIRE user_sessions:1 604800
 ```
 
 - **Each request:** `HGETALL session:{id}`. If empty, the user is logged out. Otherwise `HSET ... last_seen_at` and `EXPIRE ... 1800` (sliding expiry). A session older than 7 days by `created_at` is ended even if active.
-- **Logout:** `DEL session:{id}`, `SREM user_sessions:{user_id} {id}`.
-- **Log out everywhere:** `SMEMBERS user_sessions:{user_id}`, `DEL` each session, `DEL user_sessions:{user_id}`.
+- **Logout:** `DEL session:{id}`.
 
 A hash, not a serialized string, so a request can update `last_seen_at` without rewriting the rest.
 
 ### Across devices
 
-Each device gets its own session, and `user_sessions:{user_id}` ties them to one user. The cart is not in the session, not even its ID. Each request that needs it reads the user's one `ACTIVE` cart from MySQL (`cart` where `user_id = ? AND status = 'ACTIVE'`), so a cart started on the laptop is the same cart on the tablet, and a checkout on one device shows on the next request from any other. A cached `cart_id` would still point at the converted cart after that checkout. The app copies `session.device` into `cart.last_device` when the cart changes (Task 7).
-
-`user_sessions:{user_id}` can name sessions that already expired. Readers skip members whose `session:` key is gone and `SREM` them.
-
+Each device gets its own session, holding the same `user_id`. The cart is not in the session, not even its ID. Each request that needs it reads the user's one `ACTIVE` cart from MySQL (`cart` where `user_id = ? AND status = 'ACTIVE'`), so a cart started on the laptop is the same cart on the tablet, and a checkout on one device shows on the next request from any other. A cached `cart_id` would still point at the converted cart after that checkout. The app copies `session.device` into `cart.last_device` when the cart changes (Task 7).
 ### Loader
 
 The generator contract has no session table. Sessions come from the events: one session per `session_id`, with `user_id` and `device` from `meta`, `created_at` = first `ts`, `last_seen_at` = last `ts`. Real sessions from months ago would have expired, so the loader writes only a few demo sessions (Sarah's most recent ones, on more than one device), each with the normal 30 min TTL counted from the load.
@@ -116,10 +109,10 @@ The generator contract has no session table. Sessions come from the events: one 
 |---|---|---|
 | `recent:*` | App writes it on the same request as the MongoDB view event | Rebuild from MongoDB view events of the past 180 days |
 | `stock:*` | Expires within 300 s, then refilled from MySQL | Nothing to do: misses read MySQL |
-| `session:*`, `user_sessions:*` | | Users log in again |
+| `session:*` | | Users log in again |
 
 ## Loading (#15)
 
-1. Delete the four prefixes: `SCAN 0 MATCH recent:* COUNT 1000` (and the others), `UNLINK` in a pipeline. Never `KEYS` or `FLUSHDB`.
+1. Delete the three prefixes: `SCAN 0 MATCH recent:* COUNT 1000` (and the others), `UNLINK` in a pipeline. Never `KEYS` or `FLUSHDB`.
 2. Load with `r.pipeline(transaction=False)`, executing every ~10k commands.
 3. Print the key count per prefix. A rerun gives the same counts (`stock:*` only within its 5 minute TTL).
