@@ -83,12 +83,12 @@ The TTL bounds how stale a value can be if the app crashes between the MySQL com
 | | |
 |---|---|
 | Type | Hash |
-| Fields | `user_id`, `device`, `created_at`, `last_seen_at`, `cart_id` (optional) |
+| Fields | `user_id`, `device`, `created_at`, `last_seen_at` |
 | TTL | 30 min, reset on every request |
 | Written by | App at login and on each request; loader (#15) writes a few from the events |
 
 ```
-HSET session:6f1c2a9e-... user_id 1 device TABLET created_at 2026-11-26T20:42:00Z last_seen_at 2026-11-26T20:44:00Z cart_id 4
+HSET session:6f1c2a9e-... user_id 1 device TABLET created_at 2026-11-26T20:42:00Z last_seen_at 2026-11-26T20:44:00Z
 EXPIRE session:6f1c2a9e-... 1800
 SADD user_sessions:1 6f1c2a9e-...
 EXPIRE user_sessions:1 604800
@@ -98,11 +98,11 @@ EXPIRE user_sessions:1 604800
 - **Logout:** `DEL session:{id}`, `SREM user_sessions:{user_id} {id}`.
 - **Log out everywhere:** `SMEMBERS user_sessions:{user_id}`, `DEL` each session, `DEL user_sessions:{user_id}`.
 
-A hash, not a serialized string, so a request can update `last_seen_at` or `cart_id` without rewriting the rest.
+A hash, not a serialized string, so a request can update `last_seen_at` without rewriting the rest.
 
 ### Across devices
 
-Each device gets its own session, and `user_sessions:{user_id}` ties them to one user. The cart is not in the session. It stays in MySQL `cart` (one `ACTIVE` cart per user), so a cart started on the laptop is the same cart on the tablet. The session only caches the active `cart_id` so a request does not have to look it up, and the app copies `session.device` into `cart.last_device` when the cart changes (Task 7).
+Each device gets its own session, and `user_sessions:{user_id}` ties them to one user. The cart is not in the session, not even its ID. Each request that needs it reads the user's one `ACTIVE` cart from MySQL (`cart` where `user_id = ? AND status = 'ACTIVE'`), so a cart started on the laptop is the same cart on the tablet, and a checkout on one device shows on the next request from any other. A cached `cart_id` would still point at the converted cart after that checkout. The app copies `session.device` into `cart.last_device` when the cart changes (Task 7).
 
 `user_sessions:{user_id}` can name sessions that already expired. Readers skip members whose `session:` key is gone and `SREM` them.
 
