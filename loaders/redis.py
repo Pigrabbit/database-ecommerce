@@ -63,7 +63,10 @@ def recent_commands(events_path: Path, now: int) -> tuple[int, list[tuple[str, .
     for user_id, views in last_view.items():
         newest = sorted(views.items(), key=lambda item: item[1], reverse=True)[:RECENT_MAX]
         args = [str(x) for product_id, ts in newest for x in (ts, product_id)]
-        commands.append(("ZADD", f"recent:{user_id}", *args))
+        key = f"recent:{user_id}"
+        commands.append(("ZADD", key, *args))
+        # Expire when the newest view leaves the window, as the app's EXPIRE on each view would.
+        commands.append(("EXPIREAT", key, str(newest[0][1] + RECENT_WINDOW_S)))
     return len(last_view), commands
 
 
