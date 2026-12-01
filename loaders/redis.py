@@ -84,8 +84,6 @@ def session_commands(events_path: Path) -> tuple[int, list[tuple[str, ...]]]:
             continue
         s = sessions.setdefault(event["session_id"], {"device": event["meta"]["device"], "first": event["ts"], "last": event["ts"]})
         s["first"], s["last"] = min(s["first"], event["ts"]), max(s["last"], event["ts"])
-        if "cart_id" in event:
-            s["cart_id"] = event["cart_id"]
     latest_per_device: dict[str, tuple[str, dict]] = {}
     for session_id, s in sessions.items():
         if s["device"] not in latest_per_device or s["last"] > latest_per_device[s["device"]][1]["last"]:
@@ -93,8 +91,6 @@ def session_commands(events_path: Path) -> tuple[int, list[tuple[str, ...]]]:
     commands: list[tuple[str, ...]] = []
     for session_id, s in latest_per_device.values():
         fields = {"user_id": SARAH, "device": s["device"], "created_at": s["first"], "last_seen_at": s["last"]}
-        if "cart_id" in s:
-            fields["cart_id"] = s["cart_id"]
         key = f"session:{session_id}"
         commands.append(("HSET", key, *(str(x) for item in fields.items() for x in item)))
         commands.append(("EXPIRE", key, str(SESSION_TTL_S)))

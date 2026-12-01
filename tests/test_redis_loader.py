@@ -44,6 +44,8 @@ def test_one_session_per_device() -> None:
     hsets = [c for c in commands if c[0] == "HSET"]
     devices = [c[c.index("device") + 1] for c in hsets]
     assert n == len(hsets) == len(set(devices)) >= 2
+    # The active cart is read from MySQL, never cached in the session (schema/redis/README.md).
+    assert all(c[2::2] == ("user_id", "device", "created_at", "last_seen_at") for c in hsets)
 
 
 @pytest.mark.db
