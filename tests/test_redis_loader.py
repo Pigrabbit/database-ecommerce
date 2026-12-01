@@ -69,12 +69,12 @@ def test_ttls(r: Redis) -> None:
     load(r, SAMPLES)
     assert r.ttl("recent:1") == -1
     assert 0 < r.ttl("stock:1") <= 300
-    session_ids = r.smembers("user_sessions:1")
-    assert session_ids
-    for session_id in session_ids:
-        assert 0 < r.ttl(f"session:{session_id}") <= 1800
-        assert r.hget(f"session:{session_id}", "user_id") == "1"
-    assert 0 < r.ttl("user_sessions:1") <= 7 * 86400
+    sessions = list(r.scan_iter(match="session:*"))
+    assert sessions
+    for key in sessions:
+        assert 0 < r.ttl(key) <= 1800
+        assert r.hget(key, "user_id") == "1"
+    assert not list(r.scan_iter(match="user_sessions:*"))
 
 
 @pytest.mark.db

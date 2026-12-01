@@ -11,12 +11,11 @@ from db import redis_client
 from loaders.common import parse_args, read_jsonl, report
 
 # Key shapes, TTLs, and windows are specified in schema/redis/README.md.
-PREFIXES = ("recent", "stock", "session", "user_sessions")
+PREFIXES = ("recent", "stock", "session")
 RECENT_WINDOW_S = 180 * 86400
 RECENT_MAX = 100
 STOCK_TTL_S = 300
 SESSION_TTL_S = 1800
-USER_SESSIONS_TTL_S = 7 * 86400
 SARAH = 1
 PIPELINE_SIZE = 10_000
 
@@ -94,9 +93,6 @@ def session_commands(events_path: Path) -> tuple[int, list[tuple[str, ...]]]:
         key = f"session:{session_id}"
         commands.append(("HSET", key, *(str(x) for item in fields.items() for x in item)))
         commands.append(("EXPIRE", key, str(SESSION_TTL_S)))
-        commands.append(("SADD", f"user_sessions:{SARAH}", session_id))
-    if latest_per_device:
-        commands.append(("EXPIRE", f"user_sessions:{SARAH}", str(USER_SESSIONS_TTL_S)))
     return len(latest_per_device), commands
 
 
@@ -112,7 +108,6 @@ def load(r: Redis, root: Path) -> list[tuple[str, int, int]]:
     ]:
         write(r, commands)
         expected[prefix] = n
-    expected["user_sessions"] = 1 if expected["session"] else 0
     return [(prefix, expected[prefix], count_keys(r, prefix)) for prefix in PREFIXES]
 
 
