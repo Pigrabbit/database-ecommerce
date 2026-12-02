@@ -16,8 +16,9 @@ def test_active_carts() -> None:
     assert ids == sorted(ids)
     for row in rows:
         assert row["last_device"] in {"DESKTOP", "LAPTOP", "TABLET", "MOBILE"}
-        assert row["item_count"] >= row["line_count"] >= 1
-        assert row["total"] > 0
+        # An emptied cart is still active: 0 lines, 0 items, 0.00 total.
+        assert row["item_count"] >= row["line_count"] >= 0
+        assert row["total"] >= 0
 
 
 @pytest.mark.db
