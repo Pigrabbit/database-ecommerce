@@ -107,7 +107,7 @@ uv run python -m loaders.mongo                      # about 555k documents, ~15s
 uv run python -m loaders.mysql --data generator/samples   # small hand-written dataset
 ```
 
-After loading all four stores, `uv run python -m generator.check` prints PASS or FAIL for each spec requirement (volumes, time window, Sarah's history, IDs across stores) and exits non-zero if any fail. It reads `NOW` from `data/manifest.json` (`--data` for another folder).
+After loading all four stores, `uv run python -m generator.check` prints PASS or FAIL for each spec requirement (volumes, time window, Sarah's history, IDs across stores) and each rule the generator promises (the "Rules across files" in [`generator/README.md`](generator/README.md#rules-across-files), event values and shapes) and exits non-zero if any fail. It reads `NOW` from `data/manifest.json` (`--data` for another folder).
 
 The MySQL loader inserts tables in `CREATE TABLE` order of `schema.sql` (FK order) with foreign key checks on, keeping the generator's IDs. If MySQL has no tables, the volume predates the schema: run `docker compose down -v` (see Setup).
 
