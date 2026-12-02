@@ -49,3 +49,15 @@ Random data alone would give flat, tie-heavy answers. A few patterns make the ta
 - About a quarter of the carts created in the past 30 days never converted (Task 11).
 - About 7% of users have never ordered (Task 13).
 - Event times peak in the evening, America/Chicago time (Task 6's buckets).
+
+## Limitations
+
+**Some results depend on when the queries run.** The generated timestamps end at the generator's `NOW` and the data does not grow after loading, but the queries use the store's current time. Every day, more of the data falls out of the "past 30 days" window.
+
+- Tasks 6 and 11 are affected first, because their window is 30 days.
+- Task 13's days since last purchase go up by one per day.
+- Task 2's window is 6 months, so its result changes much later.
+
+For example, Task 6 returns 9 searches right after generation. On data generated on 2026-11-29 it returned 8 on the afternoon of 2026-12-01 (Chicago time), because the `summer dress` search from 2026-11-01 13:10 was more than 30 days old. About four weeks after generation it returns nothing.
+
+Running the generator and loaders again right before the queries resets the windows, because `NOW` defaults to the generation time. Sarah's searches are then the same 9. Results that include other users can differ from the report, because their data depends on `NOW`.
