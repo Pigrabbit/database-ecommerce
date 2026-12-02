@@ -85,7 +85,7 @@ Every line is one JSON object, UTF-8 (`home décor` is written as is, not `é`).
 ## Time
 
 - `NOW` is the generation time in UTC, cut to whole seconds, unless `--now` sets it. It is written to `manifest.json`.
-- Every timestamp in every file is between `NOW` − 365 days and `NOW`, including `users.created_at` and `product.created_at`.
+- Every timestamp in every file is between `NOW` − 365 days and `NOW`, including `users.created_at` and `product.created_at`. The exceptions are `shipment.expected_ship_date` and `expected_delivery_date`: they are planned dates, so an order shipped yesterday can be expected to arrive after `NOW`. They are at most 30 days after `NOW`.
 - Every store holds UTC: MySQL `DATETIME` values are UTC, and all four containers run with `TZ=UTC`, so `NOW()`, `$$NOW`, and Cypher `datetime()` are UTC too.
 - Task 6 buckets search times by **America/Chicago** local time: night 00:00–05:59, morning 06:00–11:59, afternoon 12:00–17:59, evening 18:00–23:59. In MongoDB: `{$hour: {date: "$ts", timezone: "America/Chicago"}}`. This is the only place that converts time zones.
 - Queries use the store's current time, not `NOW` from the manifest. Data generated today is a day older tomorrow, so regenerate and reload before the baseline run (#32) and before submission. A `--now` in the past is for debugging only: "past 30 days" queries would return less.
@@ -158,7 +158,7 @@ Both returns are `COMPLETED`.
 
 ## Value lists
 
-Status and type values come from the `ENUM`s in [`schema.sql`](../schema/mysql/schema.sql); the data checks compare against that file.
+Status and type values come from the `ENUM`s in [`schema.sql`](../schema/mysql/schema.sql), and MySQL (strict mode) rejects any other value. MongoDB has no validator for events, so the data checks (#17) compare event `meta.type`, `meta.device`, and click `source` against these lists.
 
 | Column | Values |
 |---|---|

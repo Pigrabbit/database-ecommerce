@@ -109,6 +109,8 @@ uv run python -m loaders.neo4j                      # about 130k nodes, 365k rel
 uv run python -m loaders.mysql --data generator/samples   # small hand-written dataset
 ```
 
+After loading all four stores, `uv run python -m generator.check` prints PASS or FAIL for each spec requirement (volumes, time window, Sarah's history, IDs across stores) and each rule the generator promises (the "Rules across files" in [`generator/README.md`](generator/README.md#rules-across-files), event values and shapes) and exits non-zero if any fail. It reads `NOW` from `data/manifest.json` (`--data` for another folder).
+
 The MySQL loader inserts tables in `CREATE TABLE` order of `schema.sql` (FK order) with foreign key checks on, keeping the generator's IDs. If MySQL has no tables, the volume predates the schema: run `docker compose down -v` (see Setup).
 
 The MongoDB loader empties `products` and `events` with `delete_many({})`, which keeps the validator, indexes, and time-series options, then inserts the documents with the types in [`schema/mongo/README.md`](schema/mongo/README.md#types). It stops before changing anything if a collection was not created by `init.js`. If the volume predates the current `init.js`, run `docker compose down -v` and reload every store.
