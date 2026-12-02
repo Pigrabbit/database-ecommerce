@@ -4,6 +4,7 @@ from queries.base import Cypher
 
 CO_PURCHASED = Cypher("""
 MATCH (:Category {name: 'headphones'})<-[:IN_CATEGORY]-(:Product)<-[:CONTAINS]-(o:Order {order_type: 'PURCHASE'})
+WHERE o.status <> 'CANCELLED'
 MATCH (o)-[:CONTAINS]->(p:Product)-[:IN_CATEGORY]->(c:Category)
 WHERE c.name <> 'headphones'
 RETURN p.product_id AS product_id, p.name AS name, c.name AS category, count(DISTINCT o) AS orders
