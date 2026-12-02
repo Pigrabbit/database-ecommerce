@@ -4,17 +4,17 @@ from pathlib import Path
 import pytest
 from neo4j import Driver
 
-from db import neo4j_driver
+from db import neo4j_test_driver
 from loaders.neo4j import constraint_statements, contains_rows, load
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "generator" / "samples"
 
-# Neo4j community has one database, so the db tests below load the samples into the real graph.
-# Run `python -m loaders.neo4j` afterwards to reload the full dataset.
+# The db tests load the samples into the throwaway ecom-neo4j-test container, never the loaded graph.
 
 TASK12 = """
 MATCH (:Category {name: 'headphones'})<-[:IN_CATEGORY]-(:Product)<-[:CONTAINS]-(o:Order {order_type: 'PURCHASE'})
+WHERE o.status <> 'CANCELLED'
 MATCH (o)-[:CONTAINS]->(p:Product)-[:IN_CATEGORY]->(c:Category)
 WHERE c.name <> 'headphones'
 RETURN p.product_id AS product_id, count(DISTINCT o) AS orders
@@ -25,7 +25,7 @@ LIMIT 3
 
 @pytest.fixture(scope="module")
 def driver() -> Driver:
-    return neo4j_driver()
+    return neo4j_test_driver()
 
 
 def test_constraint_statements() -> None:
@@ -62,7 +62,16 @@ def test_task12_on_samples(driver: Driver) -> None:
 
 
 @pytest.mark.db
+def test_task12_leaves_out_cancelled_orders(driver: Driver) -> None:
+    load(driver, SAMPLES)
+    driver.execute_query("MATCH (o:Order {order_id: 3}) SET o.status = 'CANCELLED'")
+    records, _, _ = driver.execute_query(TASK12)
+    # Order 3 (headphones with the skillet) no longer counts, so only the dress is left.
+    assert [r["product_id"] for r in records] == [1]
+
+
+@pytest.mark.db
 def test_ordered_at_is_datetime(driver: Driver) -> None:
     load(driver, SAMPLES)
-    records, _, _ = driver.execute_query("MATCH (o:Order {order_id: 1}) RETURN o.ordered_at.year AS y, o.order_type AS t")
-    assert (records[0]["y"], records[0]["t"]) == (2026, "PURCHASE")
+    records, _, _ = driver.execute_query("MATCH (o:Order {order_id: 1}) RETURN o.ordered_at.year AS y, o.order_type AS t, o.status AS s")
+    assert (records[0]["y"], records[0]["t"], records[0]["s"]) == (2026, "PURCHASE", "DELIVERED")

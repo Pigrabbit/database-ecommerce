@@ -37,7 +37,7 @@ docker compose up -d --wait
 docker compose ps
 ```
 
-All four containers (`ecom-mysql`, `ecom-mongo`, `ecom-redis`, `ecom-neo4j`) should show `healthy`.
+All five containers (`ecom-mysql`, `ecom-mongo`, `ecom-redis`, `ecom-neo4j`, and `ecom-neo4j-test`) should show `healthy`. `ecom-neo4j-test` (Bolt port 7688, no volume) is a throwaway graph for `pytest`.
 
 - Stop: `docker compose down` (data is kept in named volumes)
 - Reset: `docker compose down -v` wipes all data. Init scripts (schemas) run only on an empty volume, so reset after changing them.
@@ -112,7 +112,7 @@ The MySQL loader inserts tables in `CREATE TABLE` order of `schema.sql` (FK orde
 
 The MongoDB loader empties `products` and `events` with `delete_many({})`, which keeps the validator, indexes, and time-series options, then inserts the documents with the types in [`schema/mongo/README.md`](schema/mongo/README.md#types). It stops before changing anything if a collection was not created by `init.js`. If the volume predates the current `init.js`, run `docker compose down -v` and reload every store.
 
-The Neo4j loader deletes every node (`CALL { DETACH DELETE } IN TRANSACTIONS`), runs [`schema/neo4j/constraints.cypher`](schema/neo4j/constraints.cypher), then `MERGE`s categories, products, users, orders, and one `CONTAINS` per order item in batches, as specified in [`schema/neo4j/README.md`](schema/neo4j/README.md). Neo4j community has a single database, so `pytest` loads the samples into it: rerun the loader after the tests.
+The Neo4j loader deletes every node (`CALL { DETACH DELETE } IN TRANSACTIONS`), runs [`schema/neo4j/constraints.cypher`](schema/neo4j/constraints.cypher), then `MERGE`s categories, products, users, orders, and one `CONTAINS` per order item in batches, as specified in [`schema/neo4j/README.md`](schema/neo4j/README.md). Neo4j community has a single database, so `pytest` loads the samples into the separate `ecom-neo4j-test` container and never clears the loaded graph.
 
 ## Code layout and conventions
 

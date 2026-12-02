@@ -30,7 +30,7 @@ USERS = "UNWIND $rows AS row MERGE (u:User {user_id: row.user_id}) SET u.name = 
 ORDERS = """
 UNWIND $rows AS row
 MATCH (u:User {user_id: row.user_id})
-MERGE (o:Order {order_id: row.order_id}) SET o.ordered_at = datetime(row.ordered_at), o.order_type = row.order_type
+MERGE (o:Order {order_id: row.order_id}) SET o.ordered_at = datetime(row.ordered_at), o.order_type = row.order_type, o.status = row.status
 MERGE (u)-[:PLACED]->(o)
 """
 CONTAINS = """
