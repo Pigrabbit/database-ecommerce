@@ -37,7 +37,7 @@ docker compose up -d --wait
 docker compose ps
 ```
 
-All four containers (`ecom-mysql`, `ecom-mongo`, `ecom-redis`, `ecom-neo4j`) should show `healthy`.
+All five containers (`ecom-mysql`, `ecom-mongo`, `ecom-redis`, `ecom-neo4j`, and `ecom-neo4j-test`) should show `healthy`. `ecom-neo4j-test` (Bolt port 7688, no volume) is a throwaway graph for `pytest`.
 
 - Stop: `docker compose down` (data is kept in named volumes)
 - Reset: `docker compose down -v` wipes all data. Init scripts (schemas) run only on an empty volume, so reset after changing them.
@@ -104,12 +104,18 @@ Generate the data, then load each store. Every loader clears its store first, so
 uv run python -m generator                          # writes data/
 uv run python -m loaders.mysql                      # about 1M rows, ~15s
 uv run python -m loaders.mongo                      # about 555k documents, ~15s
+uv run python -m loaders.redis                      # about 24k keys, ~5s
+uv run python -m loaders.neo4j                      # about 130k nodes, 365k relationships, ~25s
 uv run python -m loaders.mysql --data generator/samples   # small hand-written dataset
 ```
 
 The MySQL loader inserts tables in `CREATE TABLE` order of `schema.sql` (FK order) with foreign key checks on, keeping the generator's IDs. If MySQL has no tables, the volume predates the schema: run `docker compose down -v` (see Setup).
 
 The MongoDB loader empties `products` and `events` with `delete_many({})`, which keeps the validator, indexes, and time-series options, then inserts the documents with the types in [`schema/mongo/README.md`](schema/mongo/README.md#types). It stops before changing anything if a collection was not created by `init.js`. If the volume predates the current `init.js`, run `docker compose down -v` and reload every store.
+
+The Redis loader deletes the `recent:`, `stock:`, and `session:` keys (`SCAN` + `UNLINK`, other keys are left alone), then writes them as specified in [`schema/redis/README.md`](schema/redis/README.md): `recent:{user_id}` from view events in the 180 days before the Redis server's current time (each key expires 180 days after its newest view), `stock:{variant_id}` with a 300 s TTL, and Sarah's latest session per device with a 30 min TTL. `stock:` and `session:` keys expire after loading by design, so their counts are only meaningful right after a load.
+
+The Neo4j loader deletes every node (`CALL { DETACH DELETE } IN TRANSACTIONS`), runs [`schema/neo4j/constraints.cypher`](schema/neo4j/constraints.cypher), then `MERGE`s categories, products, users, orders, and one `CONTAINS` per order item in batches, as specified in [`schema/neo4j/README.md`](schema/neo4j/README.md). Neo4j community has a single database, so `pytest` loads the samples into the separate `ecom-neo4j-test` container and never clears the loaded graph.
 
 ## Code layout and conventions
 
@@ -127,8 +133,9 @@ The MongoDB loader empties `products` and `events` with `delete_many({})`, which
 
 Each `queries/taskNN.py` has:
 
+- A module docstring of one or two sentences: which store answers the task and why.
 - One or more module-level queries, each an instance of a class from [`queries/base.py`](queries/base.py). Name them in upper case after what they fetch (`SQL`, `ORDERS`, `CO_PURCHASED`).
-- Literal values in the query (Sarah's `user_id` and so on), so the query text can be pasted into DataGrip, Neo4j Browser, mongosh, or redis-cli as is.
+- Literal values in the query (Sarah's `user_id` and so on), so the query text can be pasted into DataGrip, Neo4j Browser, mongosh, or redis-cli as is. The exception is a query that needs another query's result: build that query object inside `run()` (see Task 3 below).
 - Relative time from the store itself (`NOW()`, `datetime()`, `$$NOW`), not a hard-coded date. Redis commands cannot compute a time, so build those strings in Python, e.g. `RedisCommands([f"ZREVRANGEBYSCORE recent:42 +inf {six_months_ago} LIMIT 0 5"])`.
 - `run()`, which runs the queries (plus the code that combines results for cross-store tasks) and returns the rows as a list of dicts.
 
@@ -140,7 +147,7 @@ Each `queries/taskNN.py` has:
 | `MongoFind` | MongoDB | `collection`, `filter`, optional `projection` / `sort` / `limit` | `explain()` JSON |
 | `MongoAggregate` | MongoDB | `collection`, `pipeline` | `explain` (`executionStats`) JSON |
 
-Every class has `run()`, `explain()`, and `source()` (the query in the store's own syntax, e.g. `db.products.find({...}).sort({...})` for MongoDB), so task code never touches the drivers directly. The perf harness finds every query object in a task module to capture its plan and source for the report, and calls the task's `run()` for timing.
+Every class has `run()`, `explain()`, and `source()` (the query in the store's own syntax, e.g. `db.products.find({...}).sort({...})` for MongoDB), so task code never touches the drivers directly. The perf harness (#31) calls the task's `run()` for timing and records the query objects it executes, to capture their plans and sources for the report.
 
 A single-store task:
 
@@ -148,9 +155,9 @@ A single-store task:
 from queries.base import Sql
 
 SQL = Sql("""
-SELECT variant_id, sku, stock
+SELECT variant_id, sku, stock_qty
 FROM product_variant
-WHERE stock < 5
+WHERE stock_qty < 5
 """)
 
 
@@ -170,6 +177,17 @@ CO_PURCHASED = Cypher("""MATCH ... RETURN product_id, times""")
 def run() -> list[dict]:
     names = {row["product_id"]: row["name"] for row in ORDERS.run()}
     return [{**row, "name": names.get(row["product_id"])} for row in CO_PURCHASED.run()]
+```
+
+When one store's query needs another store's result, build it inside `run()`. From [`queries/task03.py`](queries/task03.py), where MySQL finds the low-stock variants and MongoDB has their size and color:
+
+```python
+def run() -> list[dict]:
+    rows = LOW_STOCK_SQL.run()
+    product_ids = sorted({row["product_id"] for row in rows})
+    docs = MongoFind("products", {"_id": {"$in": product_ids}}, {"variants.variant_id": 1, "variants.options": 1}).run()
+    options = {v["variant_id"]: v["options"] for doc in docs for v in doc["variants"]}
+    return [{**row, "options": options.get(row["variant_id"])} for row in rows]
 ```
 
 The other stores:
@@ -198,7 +216,7 @@ from queries import task03
 
 @pytest.mark.db
 def test_all_variants_low_stock():
-    assert all(row["stock"] < 5 for row in task03.run())
+    assert all(row["stock_qty"] < 5 for row in task03.run())
 ```
 
 ## Contributing

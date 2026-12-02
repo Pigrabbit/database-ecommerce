@@ -49,8 +49,13 @@ def redis_client() -> redis.Redis:
 
 
 @cache
-def neo4j_driver() -> Driver:
+def neo4j_driver(port_key: str = "NEO4J_BOLT_PORT", default_port: str = "7687") -> Driver:
     return GraphDatabase.driver(
-        f"neo4j://{HOST}:{env('NEO4J_BOLT_PORT', '7687')}",
+        f"neo4j://{HOST}:{env(port_key, default_port)}",
         auth=("neo4j", env("NEO4J_PASSWORD", "password")),
     )
+
+
+def neo4j_test_driver() -> Driver:
+    """The throwaway ecom-neo4j-test container, so tests never clear the loaded graph."""
+    return neo4j_driver("NEO4J_TEST_BOLT_PORT", "7688")

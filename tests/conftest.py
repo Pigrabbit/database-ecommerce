@@ -6,7 +6,7 @@ import pytest
 
 import db  # noqa: F401  loads .env
 
-PORTS = [("MYSQL_PORT", "3306"), ("MONGO_PORT", "27017"), ("REDIS_PORT", "6379"), ("NEO4J_BOLT_PORT", "7687")]
+PORTS = [("MYSQL_PORT", "3306"), ("MONGO_PORT", "27017"), ("REDIS_PORT", "6379"), ("NEO4J_BOLT_PORT", "7687"), ("NEO4J_TEST_BOLT_PORT", "7688")]
 
 
 @cache
