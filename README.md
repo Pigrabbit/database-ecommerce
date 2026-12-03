@@ -121,7 +121,7 @@ The Neo4j loader deletes every node (`CALL { DETACH DELETE } IN TRANSACTIONS`), 
 
 ## Performance
 
-`python -m perf` runs each task's `run()` once untimed as a warm-up (the first call in a process opens connections and compiles plans), then 3 timed times on the loaded stores, records the median and the plan of every query it ran (`EXPLAIN ANALYZE`, MongoDB `explain` with `executionStats`, Neo4j `PROFILE`, Redis command complexity), and writes:
+`python -m perf` runs each task's `run()` once untimed as a warm-up (the first call in a process opens connections and compiles plans), then 3 timed times on the loaded stores (garbage collection off while timing, as `timeit` does), records the median and the plan of every query it ran (`EXPLAIN ANALYZE`, MongoDB `explain` with `executionStats`, Neo4j `PROFILE`, Redis command complexity), and writes:
 
 - `perf/runs/<label>/taskNN.json`: one file per task and label (`before` or `after`)
 - `perf/results.md`: the before/after table and every plan, with the hand-written notes from `perf/notes.md` (`## Task N` sections) under each task

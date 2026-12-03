@@ -1,3 +1,4 @@
+import gc
 import importlib
 import json
 import re
@@ -90,9 +91,16 @@ def measure(task: int, label: str, index_state: dict[str, bool], runs: int = 3) 
 
 
 def _timed(module: ModuleType) -> tuple[list[dict], float]:
-    start: float = time.perf_counter()
-    rows: list[dict] = module.run()
-    return rows, (time.perf_counter() - start) * 1000
+    # Like timeit: collect first and keep the collector off while timing, so a full collection of the
+    # harness's own objects (about 100,000 with matplotlib loaded, ~18 ms) does not land inside one run.
+    gc.collect()
+    gc.disable()
+    try:
+        start: float = time.perf_counter()
+        rows: list[dict] = module.run()
+        return rows, (time.perf_counter() - start) * 1000
+    finally:
+        gc.enable()
 
 
 def _unique(queries: list[Query]) -> list[Query]:
