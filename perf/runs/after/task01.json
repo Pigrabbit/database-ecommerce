@@ -1,0 +1,104 @@
+{
+  "task": 1,
+  "label": "after",
+  "measured_at": "2026-12-03T18:28:16+00:00",
+  "index_state": {
+    "idx_product_variant_stock": true,
+    "idx_cart_status": true,
+    "idx_cart_created_status": true,
+    "idx_orders_user_purchase": true,
+    "products_category": true,
+    "events_user_type_ts": true,
+    "events_type": true
+  },
+  "runs_ms": [
+    16.6916660964489,
+    30.430166982114315,
+    13.162042014300823
+  ],
+  "median_ms": 16.6916660964489,
+  "row_count": 1680,
+  "preview": [
+    {
+      "product_id": "1",
+      "name": "Linen Summer Dress",
+      "subcategory": "dresses",
+      "attributes": "{\"material\": \"linen\", \"care\": \"hand wash cold\", \"fit\": \"regular\", \"season\": \"summer\"}",
+      "variants": "[{\"variant_id\": 1, \"sku\": \"DRS-1-AQU-XS\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"XS\"}}, {\"variant_id\": 2, \"sku\": \"DRS-1-AQU-S\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"S\"}}, {\"variant_id\": 3, \"sku\": \"DRS-1-AQU-M\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"M\"}}, {\"variant_id\": 4, \"sku\": \"DRS-1-AQU-L\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"L\"}}, {\"variant_id\": 5, \"sku\": \"DRS-1-AQU-XL\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"XL\"}}, {\"variant_id\": 6, \"sku\": \"DRS-1-CRL-S\", \"options\": {\"color\": \"coral\", \"size\": \"S\"}}, {\"variant_id\": 7, \"sku\": \"DRS-1-CRL-M\", \"options\": {\"color\": \"coral\", \"size\": \"M\"}}, {\"variant_id\": 8, \"sku\": \"DRS-1-CRL-L\", \"options\": {\"color\": \"coral\", \"size\": \"L\"}}]"
+    },
+    {
+      "product_id": "7",
+      "name": "Ruffled Midi Dress",
+      "subcategory": "dresses",
+      "attributes": "{\"material\": \"viscose\", \"care\": \"machine wash warm\", \"fit\": \"regular\", \"season\": \"summer\"}",
+      "variants": "[{\"variant_id\": 17, \"sku\": \"DRS-7-CHR-S\", \"options\": {\"color\": \"charcoal\", \"size\": \"S\"}}, {\"variant_id\": 18, \"sku\": \"DRS-7-CHR-M\", \"options\": {\"color\": \"charcoal\", \"size\": \"M\"}}, {\"variant_id\": 19, \"sku\": \"DRS-7-CHR-L\", \"options\": {\"color\": \"charcoal\", \"size\": \"L\"}}, {\"variant_id\": 20, \"sku\": \"DRS-7-BLS-S\", \"options\": {\"color\": \"blush\", \"size\": \"S\"}}, {\"variant_id\": 21, \"sku\": \"DRS-7-BLS-M\", \"options\": {\"color\": \"blush\", \"size\": \"M\"}}, {\"variant_id\": 22, \"sku\": \"DRS-7-BLS-L\", \"options\": {\"color\": \"blush\", \"size\": \"L\"}}]"
+    },
+    {
+      "product_id": "15",
+      "name": "Leather Jacket",
+      "subcategory": "outerwear",
+      "attributes": "{\"material\": \"cotton\", \"care\": \"hand wash cold\", \"fit\": \"slim\", \"season\": \"summer\"}",
+      "variants": "[{\"variant_id\": 36, \"sku\": \"OUT-15-CBT-XS\", \"options\": {\"color\": \"cobalt\", \"size\": \"XS\"}}, {\"variant_id\": 37, \"sku\": \"OUT-15-HGR-XS\", \"options\": {\"color\": \"heather gray\", \"size\": \"XS\"}}, {\"variant_id\": 38, \"sku\": \"OUT-15-BEG-XS\", \"options\": {\"color\": \"beige\", \"size\": \"XS\"}}]"
+    },
+    {
+      "product_id": "19",
+      "name": "Waterproof Parka",
+      "subcategory": "outerwear",
+      "attributes": "{\"material\": \"silk\", \"care\": \"hand wash cold\", \"fit\": \"relaxed\", \"season\": \"winter\"}",
+      "variants": "[{\"variant_id\": 44, \"sku\": \"OUT-19-MST-L\", \"options\": {\"color\": \"mustard\", \"size\": \"L\"}}, {\"variant_id\": 45, \"sku\": \"OUT-19-OLV-L\", \"options\": {\"color\": \"olive\", \"size\": \"L\"}}]"
+    },
+    {
+      "product_id": "20",
+      "name": "Velvet Shift Dress",
+      "subcategory": "dresses",
+      "attributes": "{\"material\": \"linen\", \"care\": \"machine wash warm\", \"fit\": \"slim\", \"season\": \"spring\"}",
+      "variants": "[{\"variant_id\": 46, \"sku\": \"DRS-20-BRG-L\", \"options\": {\"color\": \"burgundy\", \"size\": \"L\"}}, {\"variant_id\": 47, \"sku\": \"DRS-20-BRG-XL\", \"options\": {\"color\": \"burgundy\", \"size\": \"XL\"}}]"
+    },
+    {
+      "product_id": "21",
+      "name": "Smocked Shirt Dress",
+      "subcategory": "dresses",
+      "attributes": "{\"material\": \"silk\", \"care\": \"hand wash cold\", \"fit\": \"relaxed\", \"season\": \"fall\"}",
+      "variants": "[{\"variant_id\": 48, \"sku\": \"DRS-21-BEG-L\", \"options\": {\"color\": \"beige\", \"size\": \"L\"}}]"
+    },
+    {
+      "product_id": "22",
+      "name": "Linen Wrap Dress",
+      "subcategory": "dresses",
+      "attributes": "{\"material\": \"denim\", \"care\": \"machine wash cold\", \"fit\": \"regular\", \"season\": \"winter\"}",
+      "variants": "[{\"variant_id\": 49, \"sku\": \"DRS-22-CML-S\", \"options\": {\"color\": \"camel\", \"size\": \"S\"}}, {\"variant_id\": 50, \"sku\": \"DRS-22-CML-M\", \"options\": {\"color\": \"camel\", \"size\": \"M\"}}]"
+    },
+    {
+      "product_id": "23",
+      "name": "Tiered Summer Dress",
+      "subcategory": "dresses",
+      "attributes": "{\"material\": \"silk\", \"care\": \"machine wash cold\", \"fit\": \"oversized\", \"season\": \"all-season\"}",
+      "variants": "[{\"variant_id\": 51, \"sku\": \"DRS-23-MST-S\", \"options\": {\"color\": \"mustard\", \"size\": \"S\"}}, {\"variant_id\": 52, \"sku\": \"DRS-23-MST-M\", \"options\": {\"color\": \"mustard\", \"size\": \"M\"}}]"
+    },
+    {
+      "product_id": "24",
+      "name": "Wool Parka",
+      "subcategory": "outerwear",
+      "attributes": "{\"material\": \"polyester\", \"care\": \"dry clean only\", \"fit\": \"slim\", \"season\": \"summer\"}",
+      "variants": "[{\"variant_id\": 53, \"sku\": \"OUT-24-HGR-XS\", \"options\": {\"color\": \"heather gray\", \"size\": \"XS\"}}, {\"variant_id\": 54, \"sku\": \"OUT-24-HGR-S\", \"options\": {\"color\": \"heather gray\", \"size\": \"S\"}}, {\"variant_id\": 55, \"sku\": \"OUT-24-HGR-M\", \"options\": {\"color\": \"heather gray\", \"size\": \"M\"}}, {\"variant_id\": 56, \"sku\": \"OUT-24-CBT-XS\", \"options\": {\"color\": \"cobalt\", \"size\": \"XS\"}}, {\"variant_id\": 57, \"sku\": \"OUT-24-CBT-S\", \"options\": {\"color\": \"cobalt\", \"size\": \"S\"}}, {\"variant_id\": 58, \"sku\": \"OUT-24-CBT-M\", \"options\": {\"color\": \"cobalt\", \"size\": \"M\"}}, {\"variant_id\": 59, \"sku\": \"OUT-24-CML-XS\", \"options\": {\"color\": \"camel\", \"size\": \"XS\"}}, {\"variant_id\": 60, \"sku\": \"OUT-24-CML-S\", \"options\": {\"color\": \"camel\", \"size\": \"S\"}}, {\"variant_id\": 61, \"sku\": \"OUT-24-CML-M\", \"options\": {\"color\": \"camel\", \"size\": \"M\"}}]"
+    },
+    {
+      "product_id": "32",
+      "name": "Relaxed Cardigan",
+      "subcategory": "tops",
+      "attributes": "{\"material\": \"wool\", \"care\": \"machine wash cold\", \"fit\": \"relaxed\", \"season\": \"summer\"}",
+      "variants": "[{\"variant_id\": 73, \"sku\": \"TOP-32-CBT-M\", \"options\": {\"color\": \"cobalt\", \"size\": \"M\"}}, {\"variant_id\": 74, \"sku\": \"TOP-32-CML-M\", \"options\": {\"color\": \"camel\", \"size\": \"M\"}}]"
+    }
+  ],
+  "queries": [
+    {
+      "store": "MongoDB",
+      "language": "javascript",
+      "source": "db.products.find({\"category\": \"fashion\"}, {\"name\": 1, \"subcategory\": 1, \"attributes\": 1, \"variants.variant_id\": 1, \"variants.sku\": 1, \"variants.options\": 1}).sort({\"_id\": 1})",
+      "plan": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"ecommerce.products\",\n    \"parsedQuery\": {\n      \"category\": {\n        \"$eq\": \"fashion\"\n      }\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"7DA226B8\",\n    \"optimizationTimeMillis\": 0,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_DEFAULT\",\n      \"transformBy\": {\n        \"name\": 1,\n        \"subcategory\": 1,\n        \"attributes\": 1,\n        \"variants.variant_id\": 1,\n        \"variants.sku\": 1,\n        \"variants.options\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"keyPattern\": {\n            \"category\": 1,\n            \"_id\": 1\n          },\n          \"indexName\": \"products_category\",\n          \"isMultiKey\": false,\n          \"multiKeyPaths\": {\n            \"category\": [],\n            \"_id\": []\n          },\n          \"isUnique\": false,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"category\": [\n              \"[\\\"fashion\\\", \\\"fashion\\\"]\"\n            ],\n            \"_id\": [\n              \"[MinKey, MaxKey]\"\n            ]\n          }\n        }\n      }\n    }\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 1680,\n    \"executionTimeMillis\": 4,\n    \"totalKeysExamined\": 1680,\n    \"totalDocsExamined\": 1680,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_DEFAULT\",\n      \"nReturned\": 1680,\n      \"executionTimeMillisEstimate\": 4,\n      \"works\": 1681,\n      \"advanced\": 1680,\n      \"needTime\": 0,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"transformBy\": {\n        \"name\": 1,\n        \"subcategory\": 1,\n        \"attributes\": 1,\n        \"variants.variant_id\": 1,\n        \"variants.sku\": 1,\n        \"variants.options\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"nReturned\": 1680,\n        \"executionTimeMillisEstimate\": 4,\n        \"works\": 1681,\n        \"advanced\": 1680,\n        \"needTime\": 0,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"docsExamined\": 1680,\n        \"alreadyHasObj\": 0,\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"nReturned\": 1680,\n          \"executionTimeMillisEstimate\": 0,\n          \"works\": 1681,\n          \"advanced\": 1680,\n          \"needTime\": 0,\n          \"needYield\": 0,\n          \"saveState\": 0,\n          \"restoreState\": 0,\n          \"isEOF\": 1,\n          \"keyPattern\": {\n            \"category\": 1,\n            \"_id\": 1\n          },\n          \"indexName\": \"products_category\",\n          \"isMultiKey\": false,\n          \"multiKeyPaths\": {\n            \"category\": [],\n            \"_id\": []\n          },\n          \"isUnique\": false,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"category\": [\n              \"[\\\"fashion\\\", \\\"fashion\\\"]\"\n            ],\n            \"_id\": [\n              \"[MinKey, MaxKey]\"\n            ]\n          },\n          \"keysExamined\": 1680,\n          \"seeks\": 1,\n          \"dupsTested\": 0,\n          \"dupsDropped\": 0\n        }\n      }\n    }\n  },\n  \"ok\": 1.0\n}",
+      "full_scan": false,
+      "examined": 1680,
+      "examined_unit": "docs examined"
+    }
+  ]
+}

@@ -2,9 +2,29 @@
 
 Hand-written notes, inserted under each task in `perf/results.md` by `python -m perf`. Indexes are in `schema/mysql/perf-indexes.sql` and `schema/mongo/perf-indexes.json`; the baseline has only primary keys, unique keys, and the indexes InnoDB creates for foreign keys.
 
+## Task 1
+
+`products_category {category: 1, _id: 1}` lets the find read only the fashion products (1,680 index keys and documents instead of all 5,500), already in `_id` order for the sort. Before, the planner walked the whole `_id_` index for the sort and filtered every document.
+
+## Task 2
+
+Redis: `ZRANGE recent:1 +inf (… BYSCORE REV LIMIT 0 5` is O(log N + M) with M = 5 and N at most 100 (the trim in revision 14), then a MongoDB find by `_id` for the five names. Nothing to optimize.
+
 ## Task 3
 
-`idx_product_variant_stock (stock_qty)` turns the table scan plus sort into a range scan over the 1,337 low-stock variants, already in `ORDER BY stock_qty, variant_id` order because InnoDB appends the primary key to every secondary index. Runtime does not change: `product_variant` has about 13,000 short rows that sit in the buffer pool, and the range scan pays a primary-key lookup per row instead. The index is kept because it removes the full scan, and the gap grows with the catalog. Most of the task's time is the MongoDB `$in` over about 1,100 product IDs and the transfer of 1,337 rows.
+`idx_product_variant_stock (stock_qty)` turns the table scan plus sort into a range scan over the 1,337 low-stock variants, already in `ORDER BY stock_qty, variant_id` order because InnoDB appends the primary key to every secondary index. The gain is small: `product_variant` has about 13,000 short rows that sit in the buffer pool, and the range scan pays a primary-key lookup per row. Most of the task's time is the MongoDB `$in` over about 1,100 product IDs and the transfer of 1,337 rows. The 3-run task medians moved between back-to-back batches on the same machine (the `after` batch was slower for this task twice), so they cannot show a 1 ms difference; run alternately 41 times, the MySQL query took a median of 8.4 ms with the index and 11.7 ms with `IGNORE INDEX`, and `EXPLAIN ANALYZE` shows 1.2 ms against 2.5 ms on the server.
+
+## Task 4
+
+Same index as Task 1: 1,680 fashion documents examined instead of 5,500; the `$or` on `variants.color_family` and `variants.options.size` is checked on those documents only.
+
+## Task 5
+
+`events_type {"meta.type": 1}` lets the `$match` read only the `view` buckets of the time-series collection (65,630 of 168,260). The runtime does not change: the cost is unpacking and grouping all 314,000 view events, which the task needs, plus the `$unionWith` that reads all 5,500 products so products with no views are listed (the remaining `COLLSCAN`, on `products`). Both are inherent to "every product, ordered by views". Making it faster needs a stored view count per product, a denormalization the team decided against for now (rev 8 stays the 1.5 example).
+
+## Task 6
+
+`events_user_type_ts {"meta.user_id": 1, "meta.type": 1, ts: 1}` goes straight to Sarah's search buckets in the 30-day window (6 buckets instead of about 50,000 checked by time only). The time-series collection's default index is on the whole `meta` object, which a filter on `meta.user_id` and `meta.type` cannot use.
 
 ## Task 7
 
@@ -12,7 +32,7 @@ Hand-written notes, inserted under each task in `perf/results.md` by `python -m 
 
 ## Task 8
 
-No new index needed: Sarah has 7 orders, and every join is a primary-key, foreign-key, or unique-key lookup. With `idx_orders_user_purchase` applied, the optimizer reads `orders` through that index instead of `fk_orders_user` (both start with `user_id`); the plan stays a lookup and the runtime stays within noise.
+No new index needed: Sarah has 7 orders, and every join is a primary-key, foreign-key, or unique-key lookup. `idx_orders_user_purchase` also starts with `user_id`, so the optimizer may read `orders` through it instead of `fk_orders_user`; either way the plan stays a lookup and the runtime stays within noise.
 
 ## Task 9
 

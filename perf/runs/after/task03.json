@@ -1,19 +1,22 @@
 {
   "task": 3,
   "label": "after",
-  "measured_at": "2026-12-03T18:25:08+00:00",
+  "measured_at": "2026-12-03T18:28:16+00:00",
   "index_state": {
     "idx_product_variant_stock": true,
     "idx_cart_status": true,
     "idx_cart_created_status": true,
-    "idx_orders_user_purchase": true
+    "idx_orders_user_purchase": true,
+    "products_category": true,
+    "events_user_type_ts": true,
+    "events_type": true
   },
   "runs_ms": [
-    32.27724996395409,
-    23.68358289822936,
-    24.11154191941023
+    23.118792101740837,
+    24.048459017649293,
+    23.184250108897686
   ],
-  "median_ms": 24.11154191941023,
+  "median_ms": 23.184250108897686,
   "row_count": 1337,
   "preview": [
     {
@@ -102,7 +105,7 @@
       "store": "MySQL",
       "language": "sql",
       "source": "SELECT v.variant_id, v.product_id, p.name, v.sku, v.stock_qty\nFROM product_variant v\nJOIN product p ON p.product_id = v.product_id\nWHERE v.stock_qty < 5\nORDER BY v.stock_qty, v.variant_id",
-      "plan": "-> Nested loop inner join  (cost=1070 rows=1337) (actual time=0.24..3.9 rows=1337 loops=1)\n    -> Index range scan on v using idx_product_variant_stock over (stock_qty < 5), with index condition: (v.stock_qty < 5)  (cost=602 rows=1337) (actual time=0.23..2.11 rows=1337 loops=1)\n    -> Single-row index lookup on p using PRIMARY (product_id=v.product_id)  (cost=0.25 rows=1) (actual time=0.00121..0.00123 rows=1 loops=1337)\n",
+      "plan": "-> Nested loop inner join  (cost=1070 rows=1337) (actual time=0.263..4.07 rows=1337 loops=1)\n    -> Index range scan on v using idx_product_variant_stock over (stock_qty < 5), with index condition: (v.stock_qty < 5)  (cost=602 rows=1337) (actual time=0.245..2.31 rows=1337 loops=1)\n    -> Single-row index lookup on p using PRIMARY (product_id=v.product_id)  (cost=0.25 rows=1) (actual time=0.00117..0.00119 rows=1 loops=1337)\n",
       "full_scan": false,
       "examined": 2674,
       "examined_unit": "rows read"
@@ -111,7 +114,7 @@
       "store": "MongoDB",
       "language": "javascript",
       "source": "db.products.find({\"_id\": {\"$in\": [1, 2, 4, 6, 9, … 1,141 more]}}, {\"variants.variant_id\": 1, \"variants.options\": 1})",
-      "plan": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"ecommerce.products\",\n    \"parsedQuery\": {\n      \"_id\": {\n        \"$in\": [1, 2, 4, 6, 9, … 1,141 more]\n      }\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"28A25309\",\n    \"optimizationTimeMillis\": 0,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_DEFAULT\",\n      \"transformBy\": {\n        \"variants.variant_id\": 1,\n        \"variants.options\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"keyPattern\": {\n            \"_id\": 1\n          },\n          \"indexName\": \"_id_\",\n          \"isMultiKey\": false,\n          \"isUnique\": true,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"_id\": [\"[1, 1]\", \"[2, 2]\", \"[4, 4]\", \"[6, 6]\", \"[9, 9]\", … 1,141 more]\n          }\n        }\n      }\n    }\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 1146,\n    \"executionTimeMillis\": 5,\n    \"totalKeysExamined\": 2039,\n    \"totalDocsExamined\": 1146,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_DEFAULT\",\n      \"nReturned\": 1146,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 2040,\n      \"advanced\": 1146,\n      \"needTime\": 893,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"transformBy\": {\n        \"variants.variant_id\": 1,\n        \"variants.options\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"nReturned\": 1146,\n        \"executionTimeMillisEstimate\": 0,\n        \"works\": 2040,\n        \"advanced\": 1146,\n        \"needTime\": 893,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"docsExamined\": 1146,\n        \"alreadyHasObj\": 0,\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"nReturned\": 1146,\n          \"executionTimeMillisEstimate\": 0,\n          \"works\": 2040,\n          \"advanced\": 1146,\n          \"needTime\": 893,\n          \"needYield\": 0,\n          \"saveState\": 0,\n          \"restoreState\": 0,\n          \"isEOF\": 1,\n          \"keyPattern\": {\n            \"_id\": 1\n          },\n          \"indexName\": \"_id_\",\n          \"isMultiKey\": false,\n          \"isUnique\": true,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"_id\": [\"[1, 1]\", \"[2, 2]\", \"[4, 4]\", \"[6, 6]\", \"[9, 9]\", … 1,141 more]\n          },\n          \"keysExamined\": 2039,\n          \"seeks\": 894,\n          \"dupsTested\": 0,\n          \"dupsDropped\": 0\n        }\n      }\n    }\n  },\n  \"ok\": 1.0\n}",
+      "plan": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"ecommerce.products\",\n    \"parsedQuery\": {\n      \"_id\": {\n        \"$in\": [1, 2, 4, 6, 9, … 1,141 more]\n      }\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"28A25309\",\n    \"optimizationTimeMillis\": 0,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_DEFAULT\",\n      \"transformBy\": {\n        \"variants.variant_id\": 1,\n        \"variants.options\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"keyPattern\": {\n            \"_id\": 1\n          },\n          \"indexName\": \"_id_\",\n          \"isMultiKey\": false,\n          \"isUnique\": true,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"_id\": [\"[1, 1]\", \"[2, 2]\", \"[4, 4]\", \"[6, 6]\", \"[9, 9]\", … 1,141 more]\n          }\n        }\n      }\n    }\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 1146,\n    \"executionTimeMillis\": 2,\n    \"totalKeysExamined\": 2039,\n    \"totalDocsExamined\": 1146,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_DEFAULT\",\n      \"nReturned\": 1146,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 2040,\n      \"advanced\": 1146,\n      \"needTime\": 893,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"transformBy\": {\n        \"variants.variant_id\": 1,\n        \"variants.options\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"nReturned\": 1146,\n        \"executionTimeMillisEstimate\": 0,\n        \"works\": 2040,\n        \"advanced\": 1146,\n        \"needTime\": 893,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"docsExamined\": 1146,\n        \"alreadyHasObj\": 0,\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"nReturned\": 1146,\n          \"executionTimeMillisEstimate\": 0,\n          \"works\": 2040,\n          \"advanced\": 1146,\n          \"needTime\": 893,\n          \"needYield\": 0,\n          \"saveState\": 0,\n          \"restoreState\": 0,\n          \"isEOF\": 1,\n          \"keyPattern\": {\n            \"_id\": 1\n          },\n          \"indexName\": \"_id_\",\n          \"isMultiKey\": false,\n          \"isUnique\": true,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"_id\": [\"[1, 1]\", \"[2, 2]\", \"[4, 4]\", \"[6, 6]\", \"[9, 9]\", … 1,141 more]\n          },\n          \"keysExamined\": 2039,\n          \"seeks\": 894,\n          \"dupsTested\": 0,\n          \"dupsDropped\": 0\n        }\n      }\n    }\n  },\n  \"ok\": 1.0\n}",
       "full_scan": false,
       "examined": 1146,
       "examined_unit": "docs examined"

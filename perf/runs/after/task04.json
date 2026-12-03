@@ -1,0 +1,104 @@
+{
+  "task": 4,
+  "label": "after",
+  "measured_at": "2026-12-03T18:28:16+00:00",
+  "index_state": {
+    "idx_product_variant_stock": true,
+    "idx_cart_status": true,
+    "idx_cart_created_status": true,
+    "idx_orders_user_purchase": true,
+    "products_category": true,
+    "events_user_type_ts": true,
+    "events_type": true
+  },
+  "runs_ms": [
+    12.929916847497225,
+    9.718583896756172,
+    13.043750077486038
+  ],
+  "median_ms": 12.929916847497225,
+  "row_count": 1306,
+  "preview": [
+    {
+      "_id": "1",
+      "subcategory": "dresses",
+      "name": "Linen Summer Dress",
+      "base_price": "59.90",
+      "variants": "[{\"sku\": \"DRS-1-AQU-XS\", \"color_family\": \"blue\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"XS\"}}, {\"sku\": \"DRS-1-AQU-S\", \"color_family\": \"blue\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"S\"}}, {\"sku\": \"DRS-1-AQU-M\", \"color_family\": \"blue\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"M\"}}, {\"sku\": \"DRS-1-AQU-L\", \"color_family\": \"blue\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"L\"}}, {\"sku\": \"DRS-1-AQU-XL\", \"color_family\": \"blue\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"XL\"}}, {\"sku\": \"DRS-1-CRL-S\", \"color_family\": \"red\", \"options\": {\"color\": \"coral\", \"size\": \"S\"}}, {\"sku\": \"DRS-1-CRL-M\", \"color_family\": \"red\", \"options\": {\"color\": \"coral\", \"size\": \"M\"}}, {\"sku\": \"DRS-1-CRL-L\", \"color_family\": \"red\", \"options\": {\"color\": \"coral\", \"size\": \"L\"}}]"
+    },
+    {
+      "_id": "7",
+      "subcategory": "dresses",
+      "name": "Ruffled Midi Dress",
+      "base_price": "155.00",
+      "variants": "[{\"sku\": \"DRS-7-CHR-S\", \"color_family\": \"gray\", \"options\": {\"color\": \"charcoal\", \"size\": \"S\"}}, {\"sku\": \"DRS-7-CHR-M\", \"color_family\": \"gray\", \"options\": {\"color\": \"charcoal\", \"size\": \"M\"}}, {\"sku\": \"DRS-7-CHR-L\", \"color_family\": \"gray\", \"options\": {\"color\": \"charcoal\", \"size\": \"L\"}}, {\"sku\": \"DRS-7-BLS-S\", \"color_family\": \"pink\", \"options\": {\"color\": \"blush\", \"size\": \"S\"}}, {\"sku\": \"DRS-7-BLS-M\", \"color_family\": \"pink\", \"options\": {\"color\": \"blush\", \"size\": \"M\"}}, {\"sku\": \"DRS-7-BLS-L\", \"color_family\": \"pink\", \"options\": {\"color\": \"blush\", \"size\": \"L\"}}]"
+    },
+    {
+      "_id": "15",
+      "subcategory": "outerwear",
+      "name": "Leather Jacket",
+      "base_price": "96.50",
+      "variants": "[{\"sku\": \"OUT-15-CBT-XS\", \"color_family\": \"blue\", \"options\": {\"color\": \"cobalt\", \"size\": \"XS\"}}, {\"sku\": \"OUT-15-HGR-XS\", \"color_family\": \"gray\", \"options\": {\"color\": \"heather gray\", \"size\": \"XS\"}}, {\"sku\": \"OUT-15-BEG-XS\", \"color_family\": \"beige\", \"options\": {\"color\": \"beige\", \"size\": \"XS\"}}]"
+    },
+    {
+      "_id": "19",
+      "subcategory": "outerwear",
+      "name": "Waterproof Parka",
+      "base_price": "318.00",
+      "variants": "[{\"sku\": \"OUT-19-MST-L\", \"color_family\": \"yellow\", \"options\": {\"color\": \"mustard\", \"size\": \"L\"}}, {\"sku\": \"OUT-19-OLV-L\", \"color_family\": \"green\", \"options\": {\"color\": \"olive\", \"size\": \"L\"}}]"
+    },
+    {
+      "_id": "20",
+      "subcategory": "dresses",
+      "name": "Velvet Shift Dress",
+      "base_price": "115.50",
+      "variants": "[{\"sku\": \"DRS-20-BRG-L\", \"color_family\": \"red\", \"options\": {\"color\": \"burgundy\", \"size\": \"L\"}}, {\"sku\": \"DRS-20-BRG-XL\", \"color_family\": \"red\", \"options\": {\"color\": \"burgundy\", \"size\": \"XL\"}}]"
+    },
+    {
+      "_id": "21",
+      "subcategory": "dresses",
+      "name": "Smocked Shirt Dress",
+      "base_price": "36.99",
+      "variants": "[{\"sku\": \"DRS-21-BEG-L\", \"color_family\": \"beige\", \"options\": {\"color\": \"beige\", \"size\": \"L\"}}]"
+    },
+    {
+      "_id": "24",
+      "subcategory": "outerwear",
+      "name": "Wool Parka",
+      "base_price": "218.99",
+      "variants": "[{\"sku\": \"OUT-24-HGR-XS\", \"color_family\": \"gray\", \"options\": {\"color\": \"heather gray\", \"size\": \"XS\"}}, {\"sku\": \"OUT-24-HGR-S\", \"color_family\": \"gray\", \"options\": {\"color\": \"heather gray\", \"size\": \"S\"}}, {\"sku\": \"OUT-24-HGR-M\", \"color_family\": \"gray\", \"options\": {\"color\": \"heather gray\", \"size\": \"M\"}}, {\"sku\": \"OUT-24-CBT-XS\", \"color_family\": \"blue\", \"options\": {\"color\": \"cobalt\", \"size\": \"XS\"}}, {\"sku\": \"OUT-24-CBT-S\", \"color_family\": \"blue\", \"options\": {\"color\": \"cobalt\", \"size\": \"S\"}}, {\"sku\": \"OUT-24-CBT-M\", \"color_family\": \"blue\", \"options\": {\"color\": \"cobalt\", \"size\": \"M\"}}, {\"sku\": \"OUT-24-CML-XS\", \"color_family\": \"brown\", \"options\": {\"color\": \"camel\", \"size\": \"XS\"}}, {\"sku\": \"OUT-24-CML-S\", \"color_family\": \"brown\", \"options\": {\"color\": \"camel\", \"size\": \"S\"}}, {\"sku\": \"OUT-24-CML-M\", \"color_family\": \"brown\", \"options\": {\"color\": \"camel\", \"size\": \"M\"}}]"
+    },
+    {
+      "_id": "32",
+      "subcategory": "tops",
+      "name": "Relaxed Cardigan",
+      "base_price": "24.50",
+      "variants": "[{\"sku\": \"TOP-32-CBT-M\", \"color_family\": \"blue\", \"options\": {\"color\": \"cobalt\", \"size\": \"M\"}}, {\"sku\": \"TOP-32-CML-M\", \"color_family\": \"brown\", \"options\": {\"color\": \"camel\", \"size\": \"M\"}}]"
+    },
+    {
+      "_id": "44",
+      "subcategory": "tops",
+      "name": "Ribbed T-Shirt",
+      "base_price": "67.50",
+      "variants": "[{\"sku\": \"TOP-44-AQU-M\", \"color_family\": \"blue\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"M\"}}, {\"sku\": \"TOP-44-AQU-L\", \"color_family\": \"blue\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"L\"}}, {\"sku\": \"TOP-44-AQU-XL\", \"color_family\": \"blue\", \"options\": {\"color\": \"aqua-blue\", \"size\": \"XL\"}}, {\"sku\": \"TOP-44-DNM-M\", \"color_family\": \"blue\", \"options\": {\"color\": \"denim\", \"size\": \"M\"}}, {\"sku\": \"TOP-44-DNM-L\", \"color_family\": \"blue\", \"options\": {\"color\": \"denim\", \"size\": \"L\"}}, {\"sku\": \"TOP-44-DNM-XL\", \"color_family\": \"blue\", \"options\": {\"color\": \"denim\", \"size\": \"XL\"}}]"
+    },
+    {
+      "_id": "48",
+      "subcategory": "outerwear",
+      "name": "Lightweight Blazer",
+      "base_price": "112.99",
+      "variants": "[{\"sku\": \"OUT-48-MST-S\", \"color_family\": \"yellow\", \"options\": {\"color\": \"mustard\", \"size\": \"S\"}}, {\"sku\": \"OUT-48-NVY-S\", \"color_family\": \"blue\", \"options\": {\"color\": \"navy\", \"size\": \"S\"}}]"
+    }
+  ],
+  "queries": [
+    {
+      "store": "MongoDB",
+      "language": "javascript",
+      "source": "db.products.find({\"category\": \"fashion\", \"$or\": [{\"variants.color_family\": \"blue\"}, {\"variants.options.size\": \"L\"}]}, {\"name\": 1, \"subcategory\": 1, \"base_price\": 1, \"variants.sku\": 1, \"variants.color_family\": 1, \"variants.options\": 1}).sort({\"_id\": 1})",
+      "plan": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"ecommerce.products\",\n    \"parsedQuery\": {\n      \"$and\": [\n        {\n          \"$or\": [\n            {\n              \"variants.color_family\": {\n                \"$eq\": \"blue\"\n              }\n            },\n            {\n              \"variants.options.size\": {\n                \"$eq\": \"L\"\n              }\n            }\n          ]\n        },\n        {\n          \"category\": {\n            \"$eq\": \"fashion\"\n          }\n        }\n      ]\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"E06CB01C\",\n    \"optimizationTimeMillis\": 0,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_DEFAULT\",\n      \"transformBy\": {\n        \"name\": 1,\n        \"subcategory\": 1,\n        \"base_price\": 1,\n        \"variants.sku\": 1,\n        \"variants.color_family\": 1,\n        \"variants.options\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"filter\": {\n          \"$or\": [\n            {\n              \"variants.color_family\": {\n                \"$eq\": \"blue\"\n              }\n            },\n            {\n              \"variants.options.size\": {\n                \"$eq\": \"L\"\n              }\n            }\n          ]\n        },\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"keyPattern\": {\n            \"category\": 1,\n            \"_id\": 1\n          },\n          \"indexName\": \"products_category\",\n          \"isMultiKey\": false,\n          \"multiKeyPaths\": {\n            \"category\": [],\n            \"_id\": []\n          },\n          \"isUnique\": false,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"category\": [\n              \"[\\\"fashion\\\", \\\"fashion\\\"]\"\n            ],\n            \"_id\": [\n              \"[MinKey, MaxKey]\"\n            ]\n          }\n        }\n      }\n    }\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 1306,\n    \"executionTimeMillis\": 3,\n    \"totalKeysExamined\": 1680,\n    \"totalDocsExamined\": 1680,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_DEFAULT\",\n      \"nReturned\": 1306,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 1681,\n      \"advanced\": 1306,\n      \"needTime\": 374,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"transformBy\": {\n        \"name\": 1,\n        \"subcategory\": 1,\n        \"base_price\": 1,\n        \"variants.sku\": 1,\n        \"variants.color_family\": 1,\n        \"variants.options\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"filter\": {\n          \"$or\": [\n            {\n              \"variants.color_family\": {\n                \"$eq\": \"blue\"\n              }\n            },\n            {\n              \"variants.options.size\": {\n                \"$eq\": \"L\"\n              }\n            }\n          ]\n        },\n        \"nReturned\": 1306,\n        \"executionTimeMillisEstimate\": 0,\n        \"works\": 1681,\n        \"advanced\": 1306,\n        \"needTime\": 374,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"docsExamined\": 1680,\n        \"alreadyHasObj\": 0,\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"nReturned\": 1680,\n          \"executionTimeMillisEstimate\": 0,\n          \"works\": 1681,\n          \"advanced\": 1680,\n          \"needTime\": 0,\n          \"needYield\": 0,\n          \"saveState\": 0,\n          \"restoreState\": 0,\n          \"isEOF\": 1,\n          \"keyPattern\": {\n            \"category\": 1,\n            \"_id\": 1\n          },\n          \"indexName\": \"products_category\",\n          \"isMultiKey\": false,\n          \"multiKeyPaths\": {\n            \"category\": [],\n            \"_id\": []\n          },\n          \"isUnique\": false,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"category\": [\n              \"[\\\"fashion\\\", \\\"fashion\\\"]\"\n            ],\n            \"_id\": [\n              \"[MinKey, MaxKey]\"\n            ]\n          },\n          \"keysExamined\": 1680,\n          \"seeks\": 1,\n          \"dupsTested\": 0,\n          \"dupsDropped\": 0\n        }\n      }\n    }\n  },\n  \"ok\": 1.0\n}",
+      "full_scan": false,
+      "examined": 1680,
+      "examined_unit": "docs examined"
+    }
+  ]
+}

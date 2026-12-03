@@ -40,7 +40,7 @@ TIME
 Redis:
 
 ```text
-ZRANGE recent:1 +inf (1780770273 BYSCORE REV LIMIT 0 5 WITHSCORES
+ZRANGE recent:1 +inf (1780770491 BYSCORE REV LIMIT 0 5 WITHSCORES
 ```
 
 MongoDB:
@@ -571,7 +571,7 @@ WHERE created_at >= NOW() - INTERVAL 30 DAY
 
 | carts_created | converted | abandoned | active | never_converted | pct_never_converted |
 |---|---|---|---|---|---|
-| 28445 | 20986 | 4860 | 2599 | 7459 | 26.22 |
+| 28444 | 20985 | 4860 | 2599 | 7459 | 26.22 |
 
 1 row in total
 

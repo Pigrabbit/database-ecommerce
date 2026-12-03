@@ -1,14 +1,22 @@
 {
   "task": 9,
   "label": "before",
-  "measured_at": "2026-12-03T18:24:34+00:00",
-  "index_state": {},
+  "measured_at": "2026-12-03T18:28:13+00:00",
+  "index_state": {
+    "idx_product_variant_stock": false,
+    "idx_cart_status": false,
+    "idx_cart_created_status": false,
+    "idx_orders_user_purchase": false,
+    "products_category": false,
+    "events_user_type_ts": false,
+    "events_type": false
+  },
   "runs_ms": [
-    5.4966669995337725,
-    6.010250188410282,
-    6.0080839321017265
+    6.622083019465208,
+    5.666709039360285,
+    5.490416893735528
   ],
-  "median_ms": 6.0080839321017265,
+  "median_ms": 5.666709039360285,
   "row_count": 2,
   "preview": [
     {
@@ -55,7 +63,7 @@
       "store": "MySQL",
       "language": "sql",
       "source": "SELECT rr.return_id,\n       rr.order_id,\n       rr.type          AS return_type,\n       rr.status        AS return_status,\n       rr.reason,\n       rr.requested_at,\n       rr.completed_at,\n       ri.return_item_id,\n       p.name           AS product_name,\n       pv.sku,\n       ri.quantity      AS quantity_returned,\n       xv.sku           AS exchange_sku,\n       rr.exchange_order_id,\n       xo.status        AS exchange_order_status,\n       rf.status        AS refund_status,\n       rf.amount        AS return_refund_amount,\n       rr.restocking_fee AS return_restocking_fee\nFROM return_request rr\nJOIN orders o               ON o.order_id = rr.order_id\nJOIN return_item ri         ON ri.return_id = rr.return_id\nJOIN order_item oi          ON oi.order_item_id = ri.order_item_id\nJOIN product_variant pv     ON pv.variant_id = oi.variant_id\nJOIN product p              ON p.product_id = pv.product_id\nLEFT JOIN product_variant xv ON xv.variant_id = ri.exchange_variant_id\nLEFT JOIN refund rf         ON rf.return_id = rr.return_id\nLEFT JOIN orders xo         ON xo.order_id = rr.exchange_order_id\nWHERE o.user_id = 1\nORDER BY rr.requested_at DESC, rr.return_id, ri.return_item_id",
-      "plan": "-> Sort: rr.requested_at DESC, rr.return_id, ri.return_item_id  (actual time=0.0452..0.0454 rows=2 loops=1)\n    -> Stream results  (cost=22 rows=7.75) (actual time=0.0247..0.0334 rows=2 loops=1)\n        -> Nested loop inner join  (cost=22 rows=7.75) (actual time=0.0219..0.0296 rows=2 loops=1)\n            -> Nested loop inner join  (cost=19.3 rows=7.75) (actual time=0.0205..0.0277 rows=2 loops=1)\n                -> Nested loop inner join  (cost=16.6 rows=7.75) (actual time=0.0183..0.0251 rows=2 loops=1)\n                    -> Nested loop left join  (cost=13.9 rows=7.75) (actual time=0.0164..0.0226 rows=2 loops=1)\n                        -> Nested loop left join  (cost=11.4 rows=7.75) (actual time=0.0158..0.0205 rows=2 loops=1)\n                            -> Nested loop left join  (cost=8.83 rows=7.75) (actual time=0.0127..0.0168 rows=2 loops=1)\n                                -> Nested loop inner join  (cost=6.12 rows=7.75) (actual time=0.0119..0.0155 rows=2 loops=1)\n                                    -> Nested loop inner join  (cost=3.4 rows=7) (actual time=0.00863..0.0112 rows=2 loops=1)\n                                        -> Covering index lookup on o using fk_orders_user (user_id=1)  (cost=0.953 rows=7) (actual time=0.00367..0.00421 rows=7 loops=1)\n                                        -> Index lookup on rr using fk_return_request_order (order_id=o.order_id)  (cost=0.264 rows=1) (actual time=863e-6..899e-6 rows=0.286 loops=7)\n                                    -> Index lookup on ri using uk_return_item_return_order_item (return_id=rr.return_id)  (cost=0.293 rows=1.11) (actual time=0.0019..0.00202 rows=1 loops=2)\n                                -> Single-row index lookup on xv using PRIMARY (variant_id=ri.exchange_variant_id)  (cost=0.263 rows=1) (actual time=604e-6..604e-6 rows=0.5 loops=2)\n                            -> Single-row index lookup on rf using uk_refund_return (return_id=rr.return_id)  (cost=0.239 rows=1) (actual time=0.00173..0.00173 rows=0.5 loops=2)\n                        -> Single-row index lookup on xo using PRIMARY (order_id=rr.exchange_order_id)  (cost=0.239 rows=1) (actual time=938e-6..938e-6 rows=0.5 loops=2)\n                    -> Single-row index lookup on oi using PRIMARY (order_item_id=ri.order_item_id)  (cost=0.263 rows=1) (actual time=0.00119..0.00119 rows=1 loops=2)\n                -> Single-row index lookup on pv using PRIMARY (variant_id=oi.variant_id)  (cost=0.263 rows=1) (actual time=0.00121..0.00121 rows=1 loops=2)\n            -> Single-row index lookup on p using PRIMARY (product_id=pv.product_id)  (cost=0.263 rows=1) (actual time=813e-6..813e-6 rows=1 loops=2)\n",
+      "plan": "-> Sort: rr.requested_at DESC, rr.return_id, ri.return_item_id  (actual time=0.0644..0.0645 rows=2 loops=1)\n    -> Stream results  (cost=22.8 rows=7.75) (actual time=0.0405..0.0496 rows=2 loops=1)\n        -> Nested loop inner join  (cost=22.8 rows=7.75) (actual time=0.0378..0.0458 rows=2 loops=1)\n            -> Nested loop inner join  (cost=20.1 rows=7.75) (actual time=0.0358..0.0433 rows=2 loops=1)\n                -> Nested loop inner join  (cost=17.3 rows=7.75) (actual time=0.034..0.041 rows=2 loops=1)\n                    -> Nested loop left join  (cost=14.6 rows=7.75) (actual time=0.0314..0.0378 rows=2 loops=1)\n                        -> Nested loop left join  (cost=12.1 rows=7.75) (actual time=0.0306..0.0353 rows=2 loops=1)\n                            -> Nested loop left join  (cost=9.59 rows=7.75) (actual time=0.0265..0.0308 rows=2 loops=1)\n                                -> Nested loop inner join  (cost=6.87 rows=7.75) (actual time=0.0258..0.0295 rows=2 loops=1)\n                                    -> Nested loop inner join  (cost=4.16 rows=7) (actual time=0.0218..0.0243 rows=2 loops=1)\n                                        -> Covering index lookup on o using fk_orders_user (user_id=1)  (cost=1.71 rows=7) (actual time=0.00517..0.00588 rows=7 loops=1)\n                                        -> Index lookup on rr using fk_return_request_order (order_id=o.order_id)  (cost=0.264 rows=1) (actual time=0.00251..0.00255 rows=0.286 loops=7)\n                                    -> Index lookup on ri using uk_return_item_return_order_item (return_id=rr.return_id)  (cost=0.293 rows=1.11) (actual time=0.00229..0.00244 rows=1 loops=2)\n                                -> Single-row index lookup on xv using PRIMARY (variant_id=ri.exchange_variant_id)  (cost=0.263 rows=1) (actual time=604e-6..604e-6 rows=0.5 loops=2)\n                            -> Single-row index lookup on rf using uk_refund_return (return_id=rr.return_id)  (cost=0.239 rows=1) (actual time=0.00206..0.00206 rows=0.5 loops=2)\n                        -> Single-row index lookup on xo using PRIMARY (order_id=rr.exchange_order_id)  (cost=0.239 rows=1) (actual time=0.00113..0.00115 rows=0.5 loops=2)\n                    -> Single-row index lookup on oi using PRIMARY (order_item_id=ri.order_item_id)  (cost=0.263 rows=1) (actual time=0.00146..0.00146 rows=1 loops=2)\n                -> Single-row index lookup on pv using PRIMARY (variant_id=oi.variant_id)  (cost=0.263 rows=1) (actual time=0.001..0.001 rows=1 loops=2)\n            -> Single-row index lookup on p using PRIMARY (product_id=pv.product_id)  (cost=0.263 rows=1) (actual time=0.00108..0.00108 rows=1 loops=2)\n",
       "full_scan": false,
       "examined": 20,
       "examined_unit": "rows read"
