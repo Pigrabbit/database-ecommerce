@@ -61,7 +61,7 @@ def runtime_chart(results: Results, path: Path) -> Figure:
     _dumbbells(ax, rows, label_all=True, suffix=" ms")
     ax.axvline(LIMIT_MS, color=MUTED, linestyle="--", linewidth=1)
     ax.text(LIMIT_MS, len(tasks) - 0.5, "2 s limit ", color=MUTED, ha="right", va="bottom", fontsize=8)
-    ax.set_xlim(*_decades([v for _, b, a in rows for v in (b, a) if v is not None] + [LIMIT_MS * 2]))
+    ax.set_xlim(*_decades([v for _, b, a in rows for v in (b, a) if v is not None] + [LIMIT_MS]))
     ax.set_xlabel("median runtime, ms (log scale)")
     _legend(figure)
     figure.suptitle("Task runtime, median of 3 runs", x=0.02, ha="left", fontsize=11, color=INK)
