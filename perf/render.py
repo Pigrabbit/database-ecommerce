@@ -1,4 +1,5 @@
 import inspect
+import re
 import os
 import platform
 from types import ModuleType
@@ -39,7 +40,12 @@ def latest(results: Results, task: int) -> TaskResult:
     return results.get("after", {}).get(task) or results["before"][task]
 
 
-def results_md(results: Results, manifest: dict) -> str:
+def parse_notes(text: str) -> dict[int, str]:
+    parts: list[str] = re.split(r"^## Task (\d+)\s*$", text, flags=re.MULTILINE)
+    return {int(parts[i]): parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)}
+
+
+def results_md(results: Results, manifest: dict, notes: dict[int, str] | None = None) -> str:
     lines: list[str] = [
         "# Performance results",
         "",
@@ -71,6 +77,8 @@ def results_md(results: Results, manifest: dict) -> str:
         )
     for task in tasks_in(results):
         lines += ["", f"## {title(task)}"]
+        if notes and task in notes:
+            lines += ["", notes[task]]
         for label in LABELS:
             result: TaskResult | None = results.get(label, {}).get(task)
             if result:

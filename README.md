@@ -124,7 +124,7 @@ The Neo4j loader deletes every node (`CALL { DETACH DELETE } IN TRANSACTIONS`), 
 `python -m perf` runs each task's `run()` 3 times on the loaded stores, records the median and the plan of every query it ran (`EXPLAIN ANALYZE`, MongoDB `explain` with `executionStats`, Neo4j `PROFILE`, Redis command complexity), and writes:
 
 - `perf/runs/<label>/taskNN.json`: one file per task and label (`before` or `after`)
-- `perf/results.md`: the before/after table and every plan
+- `perf/results.md`: the before/after table and every plan, with the hand-written notes from `perf/notes.md` (`## Task N` sections) under each task
 - `perf/charts/runtime.png` and `perf/charts/examined.png`: runtime and the work each plan reports (rows read, documents examined, db hits), before and after
 - `docs/queries.md`: each task's queries and its first 10 result rows
 

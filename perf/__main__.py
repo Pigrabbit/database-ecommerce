@@ -8,7 +8,7 @@ from types import ModuleType
 from perf.charts import render_charts
 from perf.indexes import status as index_status
 from perf.measure import measure
-from perf.render import queries_md, results_md
+from perf.render import parse_notes, queries_md, results_md
 from perf.store import load_all, save
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,7 +48,9 @@ def render() -> None:
         task: importlib.import_module(f"queries.task{task:02d}") for by_task in results.values() for task in by_task
     }
     render_charts(results, ROOT / "perf" / "charts")
-    (ROOT / "perf" / "results.md").write_text(results_md(results, manifest))
+    notes_path: Path = ROOT / "perf" / "notes.md"
+    notes: dict[int, str] = parse_notes(notes_path.read_text()) if notes_path.exists() else {}
+    (ROOT / "perf" / "results.md").write_text(results_md(results, manifest, notes))
     (ROOT / "docs" / "queries.md").write_text(queries_md(results, modules))
 
 

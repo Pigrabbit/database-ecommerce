@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from perf.render import queries_md, results_md
+from perf.render import parse_notes, queries_md, results_md
 from tests.perf_factory import query_result, task_result
 
 MANIFEST = {"now": "2026-12-02T19:01:58Z", "seed": 53001, "scale": 1.0}
@@ -21,6 +21,17 @@ def test_results_md_summary_row() -> None:
     assert summary_row(markdown, 2).count("–") >= 2
     assert "**2,500.0 > 2 s**" in summary_row(markdown, 5)
     assert "53001" in markdown
+
+
+def test_parse_notes() -> None:
+    text = "# Notes\n\nintro\n\n## Task 3\n\nRange scan.\nSecond line.\n\n## Task 12\n\nRewrite.\n"
+    assert parse_notes(text) == {3: "Range scan.\nSecond line.", 12: "Rewrite."}
+
+
+def test_results_md_includes_notes() -> None:
+    markdown = results_md({"before": {3: task_result(3)}}, MANIFEST, {3: "Within noise."})
+    section = markdown.split("## Task 3")[1]
+    assert section.index("Within noise.") < section.index("### Before")
 
 
 def test_results_md_embeds_charts() -> None:
