@@ -1,0 +1,115 @@
+{
+  "task": 8,
+  "label": "after",
+  "measured_at": "2026-12-03T18:25:09+00:00",
+  "index_state": {
+    "idx_product_variant_stock": true,
+    "idx_cart_status": true,
+    "idx_cart_created_status": true,
+    "idx_orders_user_purchase": true
+  },
+  "runs_ms": [
+    6.40049995854497,
+    6.119500147178769,
+    6.068750051781535
+  ],
+  "median_ms": 6.119500147178769,
+  "row_count": 7,
+  "preview": [
+    {
+      "order_id": "1",
+      "order_type": "PURCHASE",
+      "status": "DELIVERED",
+      "ordered_at": "2026-01-08 02:10:00",
+      "total": "83.14",
+      "payment_type": "CARD",
+      "payment_brand": "VISA",
+      "payment_last4": "4242",
+      "shipping_option": "Economy",
+      "items": "[{\"sku\": \"TEC-5-PB\", \"product\": \"Designing Data Systems\", \"quantity\": 1, \"unit_price\": \"39.99\", \"order_item_id\": 1}, {\"sku\": \"CKW-4-25\", \"product\": \"Cast Iron Skillet\", \"quantity\": 1, \"unit_price\": \"34.50\", \"order_item_id\": 2}]"
+    },
+    {
+      "order_id": "2",
+      "order_type": "PURCHASE",
+      "status": "DELIVERED",
+      "ordered_at": "2026-03-29 02:30:00",
+      "total": "217.43",
+      "payment_type": "CARD",
+      "payment_brand": "VISA",
+      "payment_last4": "4242",
+      "shipping_option": "Standard",
+      "items": "[{\"sku\": \"HPH-2-BLK\", \"product\": \"Aero ANC Wireless Headphones\", \"quantity\": 1, \"unit_price\": \"199.00\", \"order_item_id\": 3}]"
+    },
+    {
+      "order_id": "3",
+      "order_type": "PURCHASE",
+      "status": "DELIVERED",
+      "ordered_at": "2026-06-16 18:15:00",
+      "total": "56.99",
+      "payment_type": "BANK_ACCOUNT",
+      "payment_brand": "Chase",
+      "payment_last4": "6789",
+      "shipping_option": "Standard",
+      "items": "[{\"sku\": \"VAS-3\", \"product\": \"Glazed Ceramic Vase\", \"quantity\": 1, \"unit_price\": \"48.00\", \"order_item_id\": 4}]"
+    },
+    {
+      "order_id": "4",
+      "order_type": "PURCHASE",
+      "status": "DELIVERED",
+      "ordered_at": "2026-08-30 14:40:00",
+      "total": "70.15",
+      "payment_type": "CARD",
+      "payment_brand": "VISA",
+      "payment_last4": "4242",
+      "shipping_option": "Overnight",
+      "items": "[{\"sku\": \"CKW-4-30\", \"product\": \"Cast Iron Skillet\", \"quantity\": 1, \"unit_price\": \"42.50\", \"order_item_id\": 5}]"
+    },
+    {
+      "order_id": "5",
+      "order_type": "PURCHASE",
+      "status": "DELIVERED",
+      "ordered_at": "2026-10-25 00:05:00",
+      "total": "339.07",
+      "payment_type": "CARD",
+      "payment_brand": "VISA",
+      "payment_last4": "4242",
+      "shipping_option": "Expedited",
+      "items": "[{\"sku\": \"HPH-2-NVY\", \"product\": \"Aero ANC Wireless Headphones\", \"quantity\": 1, \"unit_price\": \"199.00\", \"order_item_id\": 6}, {\"sku\": \"DRS-1-AQU-M\", \"product\": \"Linen Summer Dress\", \"quantity\": 1, \"unit_price\": \"59.90\", \"order_item_id\": 7}, {\"sku\": \"VAS-3\", \"product\": \"Glazed Ceramic Vase\", \"quantity\": 1, \"unit_price\": \"48.00\", \"order_item_id\": 8}]"
+    },
+    {
+      "order_id": "6",
+      "order_type": "PURCHASE",
+      "status": "SHIPPED",
+      "ordered_at": "2026-11-27 18:50:00",
+      "total": "64.42",
+      "payment_type": "BANK_ACCOUNT",
+      "payment_brand": "Chase",
+      "payment_last4": "6789",
+      "shipping_option": "Standard",
+      "items": "[{\"sku\": \"TEC-5-HC\", \"product\": \"Designing Data Systems\", \"quantity\": 1, \"unit_price\": \"54.99\", \"order_item_id\": 9}]"
+    },
+    {
+      "order_id": "7",
+      "order_type": "EXCHANGE",
+      "status": "DELIVERED",
+      "ordered_at": "2026-11-08 00:05:00",
+      "total": "0.00",
+      "payment_type": "",
+      "payment_brand": "",
+      "payment_last4": "",
+      "shipping_option": "Standard",
+      "items": "[{\"sku\": \"DRS-1-AQU-L\", \"product\": \"Linen Summer Dress\", \"quantity\": 1, \"unit_price\": \"0.00\", \"order_item_id\": 10}]"
+    }
+  ],
+  "queries": [
+    {
+      "store": "MySQL",
+      "language": "sql",
+      "source": "SELECT o.order_id,\n       o.order_type,\n       o.status,\n       o.ordered_at,\n       o.total,\n       pm.type  AS payment_type,\n       pm.brand AS payment_brand,\n       pm.last4 AS payment_last4,\n       so.name  AS shipping_option,\n       (SELECT JSON_ARRAYAGG(JSON_OBJECT('order_item_id', oi.order_item_id,\n                                         'sku',           pv.sku,\n                                         'product',       p.name,\n                                         'quantity',      oi.quantity,\n                                         'unit_price',    oi.unit_price))\n        FROM order_item oi\n        JOIN product_variant pv ON pv.variant_id = oi.variant_id\n        JOIN product p          ON p.product_id = pv.product_id\n        WHERE oi.order_id = o.order_id) AS items\nFROM orders o\nJOIN shipping_option so     ON so.shipping_option_id = o.shipping_option_id\nLEFT JOIN payment pay       ON pay.order_id = o.order_id AND pay.status = 'APPROVED'\nLEFT JOIN payment_method pm ON pm.payment_method_id = pay.payment_method_id\nWHERE o.user_id = 1\nORDER BY o.order_id",
+      "plan": "-> Nested loop left join  (cost=9.83 rows=7.04) (actual time=0.0165..0.0272 rows=7 loops=1)\n    -> Nested loop left join  (cost=7.36 rows=7.04) (actual time=0.0148..0.0232 rows=7 loops=1)\n        -> Nested loop inner join  (cost=4.9 rows=7) (actual time=0.0118..0.0139 rows=7 loops=1)\n            -> Sort: o.order_id  (cost=2.45 rows=7) (actual time=0.00996..0.0101 rows=7 loops=1)\n                -> Filter: (o.shipping_option_id is not null)  (cost=2.45 rows=7) (actual time=0.00625..0.00705 rows=7 loops=1)\n                    -> Index lookup on o using idx_orders_user_purchase (user_id=1)  (cost=2.45 rows=7) (actual time=0.00609..0.00667 rows=7 loops=1)\n            -> Single-row index lookup on so using PRIMARY (shipping_option_id=o.shipping_option_id)  (cost=0.264 rows=1) (actual time=435e-6..446e-6 rows=1 loops=7)\n        -> Filter: (pay.`status` = 'APPROVED')  (cost=0.266 rows=1.01) (actual time=0.00106..0.0012 rows=0.857 loops=7)\n            -> Index lookup on pay using fk_payment_order (order_id=o.order_id)  (cost=0.266 rows=1.01) (actual time=923e-6..0.00104 rows=0.857 loops=7)\n    -> Single-row index lookup on pm using PRIMARY (payment_method_id=pay.payment_method_id)  (cost=0.264 rows=1) (actual time=471e-6..477e-6 rows=0.857 loops=7)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: json_arrayagg(json_object('order_item_id',oi.order_item_id,'sku',pv.sku,'product',p.`name`,'quantity',oi.quantity,'unit_price',oi.unit_price))  (cost=2.49 rows=1) (actual time=0.00454..0.00455 rows=1 loops=7)\n        -> Nested loop inner join  (cost=2.27 rows=2.16) (actual time=0.00271..0.00339 rows=1.43 loops=7)\n            -> Nested loop inner join  (cost=1.51 rows=2.16) (actual time=0.00203..0.00248 rows=1.43 loops=7)\n                -> Index lookup on oi using uk_order_item_order_variant (order_id=o.order_id)  (cost=0.757 rows=2.16) (actual time=0.00133..0.00147 rows=1.43 loops=7)\n                -> Single-row index lookup on pv using PRIMARY (variant_id=oi.variant_id)  (cost=0.296 rows=1) (actual time=571e-6..584e-6 rows=1 loops=10)\n            -> Single-row index lookup on p using PRIMARY (product_id=pv.product_id)  (cost=0.296 rows=1) (actual time=508e-6..521e-6 rows=1 loops=10)\n",
+      "full_scan": false,
+      "examined": 56,
+      "examined_unit": "rows read"
+    }
+  ]
+}

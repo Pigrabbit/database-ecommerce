@@ -1,0 +1,69 @@
+{
+  "task": 9,
+  "label": "after",
+  "measured_at": "2026-12-03T18:25:09+00:00",
+  "index_state": {
+    "idx_product_variant_stock": true,
+    "idx_cart_status": true,
+    "idx_cart_created_status": true,
+    "idx_orders_user_purchase": true
+  },
+  "runs_ms": [
+    5.641875090077519,
+    5.696167005226016,
+    5.851707886904478
+  ],
+  "median_ms": 5.696167005226016,
+  "row_count": 2,
+  "preview": [
+    {
+      "return_id": "2",
+      "order_id": "5",
+      "return_type": "EXCHANGE",
+      "return_status": "COMPLETED",
+      "reason": "Too small",
+      "requested_at": "2026-11-06 00:05:00",
+      "completed_at": "2026-11-14 00:05:00",
+      "return_item_id": "2",
+      "product_name": "Linen Summer Dress",
+      "sku": "DRS-1-AQU-M",
+      "quantity_returned": "1",
+      "exchange_sku": "DRS-1-AQU-L",
+      "exchange_order_id": "7",
+      "exchange_order_status": "DELIVERED",
+      "refund_status": "",
+      "return_refund_amount": "",
+      "return_restocking_fee": "0.00"
+    },
+    {
+      "return_id": "1",
+      "order_id": "2",
+      "return_type": "REFUND",
+      "return_status": "COMPLETED",
+      "reason": "Changed my mind",
+      "requested_at": "2026-04-08 02:30:00",
+      "completed_at": "2026-04-16 02:30:00",
+      "return_item_id": "1",
+      "product_name": "Aero ANC Wireless Headphones",
+      "sku": "HPH-2-BLK",
+      "quantity_returned": "1",
+      "exchange_sku": "",
+      "exchange_order_id": "",
+      "exchange_order_status": "",
+      "refund_status": "COMPLETED",
+      "return_refund_amount": "181.59",
+      "return_restocking_fee": "29.85"
+    }
+  ],
+  "queries": [
+    {
+      "store": "MySQL",
+      "language": "sql",
+      "source": "SELECT rr.return_id,\n       rr.order_id,\n       rr.type          AS return_type,\n       rr.status        AS return_status,\n       rr.reason,\n       rr.requested_at,\n       rr.completed_at,\n       ri.return_item_id,\n       p.name           AS product_name,\n       pv.sku,\n       ri.quantity      AS quantity_returned,\n       xv.sku           AS exchange_sku,\n       rr.exchange_order_id,\n       xo.status        AS exchange_order_status,\n       rf.status        AS refund_status,\n       rf.amount        AS return_refund_amount,\n       rr.restocking_fee AS return_restocking_fee\nFROM return_request rr\nJOIN orders o               ON o.order_id = rr.order_id\nJOIN return_item ri         ON ri.return_id = rr.return_id\nJOIN order_item oi          ON oi.order_item_id = ri.order_item_id\nJOIN product_variant pv     ON pv.variant_id = oi.variant_id\nJOIN product p              ON p.product_id = pv.product_id\nLEFT JOIN product_variant xv ON xv.variant_id = ri.exchange_variant_id\nLEFT JOIN refund rf         ON rf.return_id = rr.return_id\nLEFT JOIN orders xo         ON xo.order_id = rr.exchange_order_id\nWHERE o.user_id = 1\nORDER BY rr.requested_at DESC, rr.return_id, ri.return_item_id",
+      "plan": "-> Sort: rr.requested_at DESC, rr.return_id, ri.return_item_id  (actual time=0.03..0.0303 rows=2 loops=1)\n    -> Stream results  (cost=22.8 rows=7.75) (actual time=0.0182..0.0266 rows=2 loops=1)\n        -> Nested loop inner join  (cost=22.8 rows=7.75) (actual time=0.0165..0.0239 rows=2 loops=1)\n            -> Nested loop inner join  (cost=20.1 rows=7.75) (actual time=0.0148..0.0216 rows=2 loops=1)\n                -> Nested loop inner join  (cost=17.3 rows=7.75) (actual time=0.0133..0.0196 rows=2 loops=1)\n                    -> Nested loop left join  (cost=14.6 rows=7.75) (actual time=0.0118..0.0175 rows=2 loops=1)\n                        -> Nested loop left join  (cost=12.1 rows=7.75) (actual time=0.0113..0.0159 rows=2 loops=1)\n                            -> Nested loop left join  (cost=9.59 rows=7.75) (actual time=0.00875..0.0129 rows=2 loops=1)\n                                -> Nested loop inner join  (cost=6.88 rows=7.75) (actual time=0.00817..0.0116 rows=2 loops=1)\n                                    -> Nested loop inner join  (cost=4.16 rows=7) (actual time=0.00608..0.00838 rows=2 loops=1)\n                                        -> Covering index lookup on o using idx_orders_user_purchase (user_id=1)  (cost=1.71 rows=7) (actual time=0.00237..0.00288 rows=7 loops=1)\n                                        -> Index lookup on rr using fk_return_request_order (order_id=o.order_id)  (cost=0.264 rows=1) (actual time=661e-6..697e-6 rows=0.286 loops=7)\n                                    -> Index lookup on ri using uk_return_item_return_order_item (return_id=rr.return_id)  (cost=0.293 rows=1.11) (actual time=0.00142..0.00152 rows=1 loops=2)\n                                -> Single-row index lookup on xv using PRIMARY (variant_id=ri.exchange_variant_id)  (cost=0.263 rows=1) (actual time=479e-6..479e-6 rows=0.5 loops=2)\n                            -> Single-row index lookup on rf using uk_refund_return (return_id=rr.return_id)  (cost=0.239 rows=1) (actual time=0.00135..0.00138 rows=0.5 loops=2)\n                        -> Single-row index lookup on xo using PRIMARY (order_id=rr.exchange_order_id)  (cost=0.239 rows=1) (actual time=688e-6..709e-6 rows=0.5 loops=2)\n                    -> Single-row index lookup on oi using PRIMARY (order_item_id=ri.order_item_id)  (cost=0.263 rows=1) (actual time=918e-6..938e-6 rows=1 loops=2)\n                -> Single-row index lookup on pv using PRIMARY (variant_id=oi.variant_id)  (cost=0.263 rows=1) (actual time=876e-6..897e-6 rows=1 loops=2)\n            -> Single-row index lookup on p using PRIMARY (product_id=pv.product_id)  (cost=0.263 rows=1) (actual time=0.001..0.00102 rows=1 loops=2)\n",
+      "full_scan": false,
+      "examined": 20,
+      "examined_unit": "rows read"
+    }
+  ]
+}

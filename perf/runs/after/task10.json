@@ -1,0 +1,38 @@
+{
+  "task": 10,
+  "label": "after",
+  "measured_at": "2026-12-03T18:25:09+00:00",
+  "index_state": {
+    "idx_product_variant_stock": true,
+    "idx_cart_status": true,
+    "idx_cart_created_status": true,
+    "idx_orders_user_purchase": true
+  },
+  "runs_ms": [
+    5.615208996459842,
+    5.441041896119714,
+    5.433583166450262
+  ],
+  "median_ms": 5.441041896119714,
+  "row_count": 1,
+  "preview": [
+    {
+      "user_id": "1",
+      "purchase_count": "6",
+      "first_purchase_at": "2026-01-08 02:10:00",
+      "last_purchase_at": "2026-11-27 18:50:00",
+      "avg_days_between": "64.74"
+    }
+  ],
+  "queries": [
+    {
+      "store": "MySQL",
+      "language": "sql",
+      "source": "WITH purchases AS (\n    SELECT user_id,\n           ordered_at,\n           LAG(ordered_at) OVER (ORDER BY ordered_at) AS prev_at\n    FROM orders\n    WHERE user_id = 1\n      AND order_type = 'PURCHASE'\n      AND status <> 'CANCELLED'\n)\nSELECT user_id,\n       COUNT(*)                                                         AS purchase_count,\n       MIN(ordered_at)                                                  AS first_purchase_at,\n       MAX(ordered_at)                                                  AS last_purchase_at,\n       ROUND(AVG(TIMESTAMPDIFF(SECOND, prev_at, ordered_at)) / 86400, 2) AS avg_days_between\nFROM purchases\nGROUP BY user_id",
+      "plan": "-> Table scan on <temporary>  (actual time=0.0253..0.0253 rows=1 loops=1)\n    -> Aggregate using temporary table  (actual time=0.0251..0.0251 rows=1 loops=1)\n        -> Table scan on purchases  (cost=1.03..3.18 rows=6) (actual time=0.02..0.0203 rows=6 loops=1)\n            -> Materialize CTE purchases  (cost=0.6..0.6 rows=6) (actual time=0.0198..0.0198 rows=6 loops=1)\n                -> Window aggregate with buffering: lag(orders.ordered_at) OVER (ORDER BY orders.ordered_at )   (cost=0 rows=6) (actual time=0.0136..0.0172 rows=6 loops=1)\n                    -> Sort: orders.ordered_at  (cost=1.51 rows=6) (actual time=0.00888..0.00892 rows=6 loops=1)\n                        -> Filter: ((orders.order_type = 'PURCHASE') and (orders.`status` <> 'CANCELLED'))  (cost=1.51 rows=6) (actual time=0.00438..0.00554 rows=6 loops=1)\n                            -> Covering index lookup on orders using idx_orders_user_purchase (user_id=1, order_type='PURCHASE')  (cost=1.51 rows=6) (actual time=0.00375..0.00446 rows=6 loops=1)\n",
+      "full_scan": false,
+      "examined": 6,
+      "examined_unit": "rows read"
+    }
+  ]
+}
