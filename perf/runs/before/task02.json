@@ -1,0 +1,69 @@
+{
+  "task": 2,
+  "label": "before",
+  "measured_at": "2026-12-03T18:24:33+00:00",
+  "index_state": {},
+  "runs_ms": [
+    3.2588329631835222,
+    0.6462500896304846,
+    0.6917500868439674
+  ],
+  "median_ms": 0.6917500868439674,
+  "row_count": 5,
+  "preview": [
+    {
+      "product_id": "4",
+      "name": "Cast Iron Skillet",
+      "viewed_at": "2026-12-03 03:11:45+00:00"
+    },
+    {
+      "product_id": "3",
+      "name": "Glazed Ceramic Vase",
+      "viewed_at": "2026-12-02 02:11:03+00:00"
+    },
+    {
+      "product_id": "1069",
+      "name": "Zen Noise Cancelling Earbuds",
+      "viewed_at": "2026-12-01 03:05:20+00:00"
+    },
+    {
+      "product_id": "5",
+      "name": "Designing Data Systems",
+      "viewed_at": "2026-11-27 18:27:20+00:00"
+    },
+    {
+      "product_id": "4473",
+      "name": "Fluted Floor Vase",
+      "viewed_at": "2026-11-26 16:20:43+00:00"
+    }
+  ],
+  "queries": [
+    {
+      "store": "Redis",
+      "language": "text",
+      "source": "TIME",
+      "plan": "TIME → O(1)",
+      "full_scan": false,
+      "examined": null,
+      "examined_unit": ""
+    },
+    {
+      "store": "Redis",
+      "language": "text",
+      "source": "ZRANGE recent:1 +inf (1780770273 BYSCORE REV LIMIT 0 5 WITHSCORES",
+      "plan": "ZRANGE recent:1 +inf (1780770273 BYSCORE REV LIMIT 0 5 WITHSCORES → O(log(N)+M) with N being the number of elements in the sorted set and M the number of elements returned.",
+      "full_scan": false,
+      "examined": null,
+      "examined_unit": ""
+    },
+    {
+      "store": "MongoDB",
+      "language": "javascript",
+      "source": "db.products.find({\"_id\": {\"$in\": [4, 3, 1069, 5, 4473]}}, {\"name\": 1})",
+      "plan": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"ecommerce.products\",\n    \"parsedQuery\": {\n      \"_id\": {\n        \"$in\": [\n          3,\n          4,\n          5,\n          1069,\n          4473\n        ]\n      }\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"714FC221\",\n    \"optimizationTimeMillis\": 0,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_SIMPLE\",\n      \"transformBy\": {\n        \"name\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"keyPattern\": {\n            \"_id\": 1\n          },\n          \"indexName\": \"_id_\",\n          \"isMultiKey\": false,\n          \"isUnique\": true,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"_id\": [\n              \"[3, 3]\",\n              \"[4, 4]\",\n              \"[5, 5]\",\n              \"[1069, 1069]\",\n              \"[4473, 4473]\"\n            ]\n          }\n        }\n      }\n    }\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 5,\n    \"executionTimeMillis\": 0,\n    \"totalKeysExamined\": 8,\n    \"totalDocsExamined\": 5,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_SIMPLE\",\n      \"nReturned\": 5,\n      \"executionTimeMillisEstimate\": 0,\n      \"works\": 8,\n      \"advanced\": 5,\n      \"needTime\": 2,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"transformBy\": {\n        \"name\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"nReturned\": 5,\n        \"executionTimeMillisEstimate\": 0,\n        \"works\": 8,\n        \"advanced\": 5,\n        \"needTime\": 2,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"docsExamined\": 5,\n        \"alreadyHasObj\": 0,\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"nReturned\": 5,\n          \"executionTimeMillisEstimate\": 0,\n          \"works\": 8,\n          \"advanced\": 5,\n          \"needTime\": 2,\n          \"needYield\": 0,\n          \"saveState\": 0,\n          \"restoreState\": 0,\n          \"isEOF\": 1,\n          \"keyPattern\": {\n            \"_id\": 1\n          },\n          \"indexName\": \"_id_\",\n          \"isMultiKey\": false,\n          \"isUnique\": true,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"_id\": [\n              \"[3, 3]\",\n              \"[4, 4]\",\n              \"[5, 5]\",\n              \"[1069, 1069]\",\n              \"[4473, 4473]\"\n            ]\n          },\n          \"keysExamined\": 8,\n          \"seeks\": 3,\n          \"dupsTested\": 0,\n          \"dupsDropped\": 0\n        }\n      }\n    }\n  },\n  \"ok\": 1.0\n}",
+      "full_scan": false,
+      "examined": 5,
+      "examined_unit": "docs examined"
+    }
+  ]
+}

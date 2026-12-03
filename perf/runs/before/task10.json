@@ -1,0 +1,33 @@
+{
+  "task": 10,
+  "label": "before",
+  "measured_at": "2026-12-03T18:24:34+00:00",
+  "index_state": {},
+  "runs_ms": [
+    5.717416992411017,
+    6.14679092541337,
+    5.78087498433888
+  ],
+  "median_ms": 5.78087498433888,
+  "row_count": 1,
+  "preview": [
+    {
+      "user_id": "1",
+      "purchase_count": "6",
+      "first_purchase_at": "2026-01-08 02:10:00",
+      "last_purchase_at": "2026-11-27 18:50:00",
+      "avg_days_between": "64.74"
+    }
+  ],
+  "queries": [
+    {
+      "store": "MySQL",
+      "language": "sql",
+      "source": "WITH purchases AS (\n    SELECT user_id,\n           ordered_at,\n           LAG(ordered_at) OVER (ORDER BY ordered_at) AS prev_at\n    FROM orders\n    WHERE user_id = 1\n      AND order_type = 'PURCHASE'\n      AND status <> 'CANCELLED'\n)\nSELECT user_id,\n       COUNT(*)                                                         AS purchase_count,\n       MIN(ordered_at)                                                  AS first_purchase_at,\n       MAX(ordered_at)                                                  AS last_purchase_at,\n       ROUND(AVG(TIMESTAMPDIFF(SECOND, prev_at, ordered_at)) / 86400, 2) AS avg_days_between\nFROM purchases\nGROUP BY user_id",
+      "plan": "-> Table scan on <temporary>  (actual time=0.581..0.581 rows=1 loops=1)\n    -> Aggregate using temporary table  (actual time=0.58..0.58 rows=1 loops=1)\n        -> Table scan on purchases  (cost=1.07..3.29 rows=7) (actual time=0.573..0.573 rows=6 loops=1)\n            -> Materialize CTE purchases  (cost=0.7..0.7 rows=7) (actual time=0.572..0.572 rows=6 loops=1)\n                -> Window aggregate with buffering: lag(orders.ordered_at) OVER (ORDER BY orders.ordered_at )   (cost=0 rows=7) (actual time=0.059..0.0629 rows=6 loops=1)\n                    -> Sort: orders.ordered_at  (cost=2.04 rows=7) (actual time=0.0499..0.05 rows=6 loops=1)\n                        -> Filter: ((orders.order_type = 'PURCHASE') and (orders.`status` <> 'CANCELLED'))  (cost=2.04 rows=7) (actual time=0.0139..0.0434 rows=6 loops=1)\n                            -> Index lookup on orders using fk_orders_user (user_id=1)  (cost=2.04 rows=7) (actual time=0.0121..0.0132 rows=7 loops=1)\n",
+      "full_scan": false,
+      "examined": 7,
+      "examined_unit": "rows read"
+    }
+  ]
+}
