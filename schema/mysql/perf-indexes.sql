@@ -1,0 +1,2 @@
+-- Query indexes for the perf evaluation (#33), outside schema.sql so "before" can be measured again.
+-- Applied and dropped on the loaded database by `python -m perf.indexes apply|drop`. One CREATE INDEX per line.

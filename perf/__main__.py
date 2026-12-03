@@ -5,15 +5,12 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
+from perf.indexes import status as index_status
 from perf.measure import measure
 from perf.render import queries_md, results_md
 from perf.store import load_all, save
 
 ROOT = Path(__file__).resolve().parent.parent
-
-
-def index_status() -> dict[str, bool]:
-    return {}
 
 
 def parse_tasks(text: str | None) -> list[int]:

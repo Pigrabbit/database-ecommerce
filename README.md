@@ -119,6 +119,27 @@ The Redis loader deletes the `recent:`, `stock:`, and `session:` keys (`SCAN` + 
 
 The Neo4j loader deletes every node (`CALL { DETACH DELETE } IN TRANSACTIONS`), runs [`schema/neo4j/constraints.cypher`](schema/neo4j/constraints.cypher), then `MERGE`s categories, products, users, orders, and one `CONTAINS` per order item in batches, as specified in [`schema/neo4j/README.md`](schema/neo4j/README.md). Neo4j community has a single database, so `pytest` loads the samples into the separate `ecom-neo4j-test` container and never clears the loaded graph.
 
+## Performance
+
+`python -m perf` runs each task's `run()` 3 times on the loaded stores, records the median and the plan of every query it ran (`EXPLAIN ANALYZE`, MongoDB `explain` with `executionStats`, Neo4j `PROFILE`, Redis command complexity), and writes:
+
+- `perf/runs/<label>/taskNN.json`: one file per task and label (`before` or `after`)
+- `perf/results.md`: the before/after table and every plan
+- `docs/queries.md`: each task's queries and its first 10 result rows
+
+The query indexes added for performance live outside the init schema, in [`schema/mysql/perf-indexes.sql`](schema/mysql/perf-indexes.sql) and [`schema/mongo/perf-indexes.json`](schema/mongo/perf-indexes.json), so "before" can be measured again at any time. Loaders keep indexes, so drop them before reloading data.
+
+```bash
+uv run python -m perf.indexes drop                  # baseline: keys only
+uv run python -m perf --label before
+uv run python -m perf.indexes apply                 # add the perf indexes
+uv run python -m perf --label after
+uv run python -m perf --label after --tasks 2,12    # rerun some tasks only
+uv run python -m perf.indexes status
+```
+
+`--label before` stops if any perf index is applied, and `--label after` stops if one is missing.
+
 ## Code layout and conventions
 
 | Folder | What goes there |

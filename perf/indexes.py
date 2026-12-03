@@ -1,0 +1,84 @@
+import json
+import re
+import sys
+from pathlib import Path
+
+from db import mongo_db, mysql_conn
+
+ROOT = Path(__file__).resolve().parent.parent
+SQL_FILE = ROOT / "schema" / "mysql" / "perf-indexes.sql"
+MONGO_FILE = ROOT / "schema" / "mongo" / "perf-indexes.json"
+
+_CREATE = re.compile(r"^\s*CREATE INDEX (\w+) ON (\w+)", re.IGNORECASE)
+
+
+def parse_sql(text: str) -> list[tuple[str, str]]:
+    return [(match.group(1), match.group(2)) for line in text.splitlines() if (match := _CREATE.match(line))]
+
+
+def _statements(sql_file: Path) -> list[tuple[str, str, str]]:
+    return [
+        (match.group(1), match.group(2), line.strip().rstrip(";"))
+        for line in sql_file.read_text().splitlines()
+        if (match := _CREATE.match(line))
+    ]
+
+
+def _mongo_specs(mongo_file: Path) -> list[dict]:
+    return json.loads(mongo_file.read_text())
+
+
+def _mysql_present(cur, name: str, table: str) -> bool:
+    cur.execute(
+        "SELECT 1 FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = %s AND index_name = %s LIMIT 1",
+        (table, name),
+    )
+    return cur.fetchone() is not None
+
+
+def apply(sql_file: Path = SQL_FILE, mongo_file: Path = MONGO_FILE) -> None:
+    with mysql_conn() as conn, conn.cursor() as cur:
+        for name, table, statement in _statements(sql_file):
+            if not _mysql_present(cur, name, table):
+                cur.execute(statement)
+    for spec in _mongo_specs(mongo_file):
+        collection = mongo_db()[spec["collection"]]
+        if spec["name"] not in collection.index_information():
+            collection.create_index([tuple(key) for key in spec["keys"]], name=spec["name"])
+
+
+def drop(sql_file: Path = SQL_FILE, mongo_file: Path = MONGO_FILE) -> None:
+    with mysql_conn() as conn, conn.cursor() as cur:
+        for name, table, _ in _statements(sql_file):
+            if _mysql_present(cur, name, table):
+                cur.execute(f"DROP INDEX {name} ON {table}")
+    for spec in _mongo_specs(mongo_file):
+        collection = mongo_db()[spec["collection"]]
+        if spec["name"] in collection.index_information():
+            collection.drop_index(spec["name"])
+
+
+def status(sql_file: Path = SQL_FILE, mongo_file: Path = MONGO_FILE) -> dict[str, bool]:
+    state: dict[str, bool] = {}
+    with mysql_conn() as conn, conn.cursor() as cur:
+        for name, table, _ in _statements(sql_file):
+            state[name] = _mysql_present(cur, name, table)
+    for spec in _mongo_specs(mongo_file):
+        state[spec["name"]] = spec["name"] in mongo_db()[spec["collection"]].index_information()
+    return state
+
+
+def main(argv: list[str]) -> None:
+    command: str = argv[0] if argv else "status"
+    if command == "apply":
+        apply()
+    elif command == "drop":
+        drop()
+    elif command != "status":
+        sys.exit("usage: python -m perf.indexes apply|drop|status")
+    for name, present in status().items():
+        print(f"{'applied' if present else 'dropped'}  {name}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
