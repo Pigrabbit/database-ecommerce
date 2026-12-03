@@ -29,6 +29,28 @@ def test_status_reports_each_index(tmp_path: Path) -> None:
         indexes.drop(**files)
 
 
+def mysql_indexes(table: str) -> set[str]:
+    from db import mysql_conn
+
+    with mysql_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT DISTINCT index_name FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = %s", (table,))
+        return {row["INDEX_NAME"] for row in cur.fetchall()}
+
+
+@pytest.mark.db
+def test_drop_restores_foreign_key_index(tmp_path: Path) -> None:
+    sql_file = tmp_path / "perf-indexes.sql"
+    sql_file.write_text("CREATE INDEX idx_perf_fk_test ON address (user_id, recipient_name);\n")
+    mongo_file = tmp_path / "perf-indexes.json"
+    mongo_file.write_text("[]")
+    files = {"sql_file": sql_file, "mongo_file": mongo_file}
+    try:
+        indexes.apply(**files)
+    finally:
+        indexes.drop(**files)
+    assert {"fk_address_user"} <= mysql_indexes("address") and "idx_perf_fk_test" not in mysql_indexes("address")
+
+
 def test_cli_uses_index_status() -> None:
     import perf.__main__ as cli
 

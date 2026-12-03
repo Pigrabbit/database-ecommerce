@@ -80,6 +80,12 @@ def test_examined_mongo_neo4j_redis() -> None:
     assert examined(REDIS, "TIME → O(1)") == (None, "")
 
 
+def test_examined_mongo_counts_each_cursor_once() -> None:
+    stats = {"totalDocsExamined": 65630, "executionStages": {"inputStage": {"totalDocsExamined": 65630}}}
+    plan = json_util.dumps({"stages": [{"$cursor": {"executionStats": stats}}, {"$unionWith": {"pipeline": [{"$cursor": {"executionStats": {"totalDocsExamined": 5500}}}]}}]})
+    assert examined(MONGO, plan) == (71130, "docs examined")
+
+
 def test_preview_stringifies_values() -> None:
     assert stringify(Decimal("1.50")) == "1.50"
     assert stringify(datetime(2026, 12, 2, 1, 2, 3)) == "2026-12-02 01:02:03"

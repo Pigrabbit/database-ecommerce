@@ -154,7 +154,7 @@ def examined(query: Query, plan: str) -> tuple[int | None, str]:
                 total += float(match.group(2)) * int(match.group(3))
         return round(total), "rows read"
     if isinstance(query, (MongoFind, MongoAggregate)):
-        return sum(_find_key(json_util.loads(plan), "totalDocsExamined")), "docs examined"
+        return sum(_docs_examined(json_util.loads(plan))), "docs examined"
     if isinstance(query, Cypher):
         match = re.search(r"Total database accesses: (\d+)", plan)
         return (int(match.group(1)) if match else None), "db hits"
@@ -165,11 +165,12 @@ def _materialized(lines: list[str], i: int) -> bool:
     return i + 1 < len(lines) and lines[i + 1].strip().startswith("-> Materialize")
 
 
-def _find_key(value: object, key: str) -> list[int]:
+def _docs_examined(value: object) -> list[int]:
     if isinstance(value, dict):
-        return [int(item) for k, item in value.items() if k == key] + [n for item in value.values() for n in _find_key(item, key)]
+        own: list[int] = [int(value["executionStats"].get("totalDocsExamined", 0))] if isinstance(value.get("executionStats"), dict) else []
+        return own + [n for key, item in value.items() if key != "executionStats" for n in _docs_examined(item)]
     if isinstance(value, list):
-        return [n for item in value for n in _find_key(item, key)]
+        return [n for item in value for n in _docs_examined(item)]
     return []
 
 

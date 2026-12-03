@@ -36,6 +36,25 @@ def _mysql_present(cur, name: str, table: str) -> bool:
     return cur.fetchone() is not None
 
 
+def _restore_foreign_key_indexes(cur, table: str, without: str) -> None:
+    """InnoDB drops the index it made for a foreign key once another index starts with the same columns, so put it back first."""
+    cur.execute(
+        "SELECT constraint_name AS name, GROUP_CONCAT(column_name ORDER BY ordinal_position) AS cols FROM information_schema.key_column_usage "
+        "WHERE table_schema = DATABASE() AND table_name = %s AND referenced_table_name IS NOT NULL GROUP BY constraint_name",
+        (table,),
+    )
+    foreign_keys: list[dict] = list(cur.fetchall())
+    cur.execute(
+        "SELECT index_name AS name, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS cols FROM information_schema.statistics "
+        "WHERE table_schema = DATABASE() AND table_name = %s AND index_name <> %s GROUP BY index_name",
+        (table, without),
+    )
+    others: list[str] = [row["cols"] for row in cur.fetchall()]
+    for fk in foreign_keys:
+        if not any(cols == fk["cols"] or cols.startswith(fk["cols"] + ",") for cols in others):
+            cur.execute(f"CREATE INDEX {fk['name']} ON {table} ({fk['cols']})")
+
+
 def apply(sql_file: Path = SQL_FILE, mongo_file: Path = MONGO_FILE) -> None:
     with mysql_conn() as conn, conn.cursor() as cur:
         for name, table, statement in _statements(sql_file):
@@ -51,6 +70,7 @@ def drop(sql_file: Path = SQL_FILE, mongo_file: Path = MONGO_FILE) -> None:
     with mysql_conn() as conn, conn.cursor() as cur:
         for name, table, _ in _statements(sql_file):
             if _mysql_present(cur, name, table):
+                _restore_foreign_key_indexes(cur, table, without=name)
                 cur.execute(f"DROP INDEX {name} ON {table}")
     for spec in _mongo_specs(mongo_file):
         collection = mongo_db()[spec["collection"]]
