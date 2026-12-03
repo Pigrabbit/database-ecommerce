@@ -1,7 +1,7 @@
 {
   "task": 12,
   "label": "after",
-  "measured_at": "2026-12-03T21:19:17+00:00",
+  "measured_at": "2026-12-03T22:08:16+00:00",
   "index_state": {
     "idx_cart_status": true,
     "idx_cart_created_status": true,
@@ -10,11 +10,11 @@
     "events_user_type_ts": true
   },
   "runs_ms": [
-    124.0854999050498,
-    85.09070798754692,
-    85.94025019556284
+    65.31183398328722,
+    63.8884580694139,
+    65.98645891062915
   ],
-  "median_ms": 85.94025019556284,
+  "median_ms": 65.31183398328722,
   "row_count": 3,
   "preview": [
     {

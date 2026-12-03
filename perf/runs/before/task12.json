@@ -1,22 +1,20 @@
 {
   "task": 12,
   "label": "before",
-  "measured_at": "2026-12-03T18:28:13+00:00",
+  "measured_at": "2026-12-03T22:08:11+00:00",
   "index_state": {
-    "idx_product_variant_stock": false,
     "idx_cart_status": false,
     "idx_cart_created_status": false,
     "idx_orders_user_purchase": false,
     "products_category": false,
-    "events_user_type_ts": false,
-    "events_type": false
+    "events_user_type_ts": false
   },
   "runs_ms": [
-    249.59991709329188,
-    226.50479106232524,
-    214.04270897619426
+    209.79975000955164,
+    220.97324999049306,
+    203.26158311218023
   ],
-  "median_ms": 226.50479106232524,
+  "median_ms": 209.79975000955164,
   "row_count": 3,
   "preview": [
     {

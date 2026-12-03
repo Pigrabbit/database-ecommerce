@@ -1,7 +1,7 @@
 {
   "task": 7,
   "label": "after",
-  "measured_at": "2026-12-03T21:19:16+00:00",
+  "measured_at": "2026-12-03T22:08:15+00:00",
   "index_state": {
     "idx_cart_status": true,
     "idx_cart_created_status": true,
@@ -10,11 +10,11 @@
     "events_user_type_ts": true
   },
   "runs_ms": [
-    30.25999991223216,
-    28.32400007173419,
-    27.534125139936805
+    25.685624917969108,
+    25.748375104740262,
+    25.560582987964153
   ],
-  "median_ms": 28.32400007173419,
+  "median_ms": 25.685624917969108,
   "row_count": 3001,
   "preview": [
     {
@@ -113,7 +113,7 @@
       "store": "MySQL",
       "language": "sql",
       "source": "SELECT c.cart_id,\n       c.user_id,\n       c.last_device,\n       COUNT(ci.variant_id)                            AS line_count,\n       CAST(COALESCE(SUM(ci.quantity), 0) AS UNSIGNED) AS item_count,\n       COALESCE(SUM(ci.quantity * pv.price), 0.00)     AS total,\n       c.updated_at\nFROM cart c\nLEFT JOIN cart_item ci       ON ci.cart_id = c.cart_id\nLEFT JOIN product_variant pv ON pv.variant_id = ci.variant_id\nWHERE c.status = 'ACTIVE'\nGROUP BY c.cart_id, c.user_id, c.last_device, c.updated_at\nORDER BY c.cart_id",
-      "plan": "-> Sort: c.cart_id, c.user_id, c.last_device, c.updated_at  (actual time=11.6..11.7 rows=3001 loops=1)\n    -> Table scan on <temporary>  (actual time=11.1..11.2 rows=3001 loops=1)\n        -> Aggregate using temporary table  (actual time=11.1..11.1 rows=3001 loops=1)\n            -> Nested loop left join  (cost=10162 rows=8085) (actual time=0.118..7.28 rows=8440 loops=1)\n                -> Nested loop left join  (cost=7332 rows=8085) (actual time=0.113..3.36 rows=8440 loops=1)\n                    -> Index lookup on c using idx_cart_status (status='ACTIVE'), with index condition: (c.`status` = 'ACTIVE')  (cost=661 rows=3001) (actual time=0.107..1.18 rows=3001 loops=1)\n                    -> Index lookup on ci using PRIMARY (cart_id=c.cart_id)  (cost=1.95 rows=2.69) (actual time=465e-6..614e-6 rows=2.81 loops=3001)\n                -> Single-row index lookup on pv using PRIMARY (variant_id=ci.variant_id)  (cost=0.25 rows=1) (actual time=388e-6..400e-6 rows=1 loops=8440)\n",
+      "plan": "-> Sort: c.cart_id, c.user_id, c.last_device, c.updated_at  (actual time=11.2..11.3 rows=3001 loops=1)\n    -> Table scan on <temporary>  (actual time=10.7..10.9 rows=3001 loops=1)\n        -> Aggregate using temporary table  (actual time=10.7..10.7 rows=3001 loops=1)\n            -> Nested loop left join  (cost=10162 rows=8085) (actual time=0.133..7.14 rows=8440 loops=1)\n                -> Nested loop left join  (cost=7332 rows=8085) (actual time=0.129..3.27 rows=8440 loops=1)\n                    -> Index lookup on c using idx_cart_status (status='ACTIVE'), with index condition: (c.`status` = 'ACTIVE')  (cost=661 rows=3001) (actual time=0.122..1.11 rows=3001 loops=1)\n                    -> Index lookup on ci using PRIMARY (cart_id=c.cart_id)  (cost=1.95 rows=2.69) (actual time=465e-6..610e-6 rows=2.81 loops=3001)\n                -> Single-row index lookup on pv using PRIMARY (variant_id=ci.variant_id)  (cost=0.25 rows=1) (actual time=381e-6..393e-6 rows=1 loops=8440)\n",
       "full_scan": false,
       "examined": 19874,
       "examined_unit": "rows read"
