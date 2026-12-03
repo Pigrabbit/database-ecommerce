@@ -53,6 +53,10 @@ def results_md(results: Results, manifest: dict) -> str:
             lines.append(f"- {label.capitalize()} run: {max(r.measured_at for r in results[label].values())}")
     lines += [
         "",
+        "![Runtime](charts/runtime.png)",
+        "",
+        "![Work examined](charts/examined.png)",
+        "",
         "| Task | Stores | Rows | Before (ms) | After (ms) | Change | Full scan before | Full scan after |",
         "|---|---|---|---|---|---|---|---|",
     ]

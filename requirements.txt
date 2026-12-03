@@ -2,16 +2,34 @@
 #    uv export --format requirements-txt --no-hashes -o requirements.txt
 colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
+contourpy==1.4.0
+    # via matplotlib
+cycler==0.12.1
+    # via matplotlib
 dnspython==2.9.2
     # via pymongo
 faker==40.63.0
     # via ecommerce
+fonttools==4.69.1
+    # via matplotlib
 iniconfig==2.3.1
     # via pytest
+kiwisolver==1.5.1
+    # via matplotlib
+matplotlib==3.11.2
+    # via ecommerce
 neo4j==6.4.1
     # via ecommerce
+numpy==2.5.5
+    # via
+    #   contourpy
+    #   matplotlib
 packaging==26.4
-    # via pytest
+    # via
+    #   matplotlib
+    #   pytest
+pillow==13.0.0
+    # via matplotlib
 pluggy==1.7.0
     # via pytest
 pygments==2.21.0
@@ -20,12 +38,18 @@ pymongo==4.20.2
     # via ecommerce
 pymysql==1.2.4
     # via ecommerce
+pyparsing==3.3.3
+    # via matplotlib
 pytest==9.2.0
+python-dateutil==4.0.0
+    # via matplotlib
 python-dotenv==1.2.4
     # via ecommerce
 pytz==2026.6
     # via neo4j
 redis==8.2.0
     # via ecommerce
-tzdata==2026.6 ; sys_platform == 'win32'
-    # via faker
+tzdata==2026.6
+    # via
+    #   faker
+    #   python-dateutil

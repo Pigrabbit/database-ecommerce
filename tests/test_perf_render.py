@@ -23,6 +23,12 @@ def test_results_md_summary_row() -> None:
     assert "53001" in markdown
 
 
+def test_results_md_embeds_charts() -> None:
+    markdown = results_md({"before": {1: task_result(1)}}, MANIFEST)
+    assert "![Runtime](charts/runtime.png)" in markdown
+    assert "![Work examined](charts/examined.png)" in markdown
+
+
 def test_results_md_plans_per_label() -> None:
     results = {
         "before": {7: task_result(7, "before", queries=[query_result("MySQL", True, 154881)])},

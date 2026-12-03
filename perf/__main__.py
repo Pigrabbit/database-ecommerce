@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
+from perf.charts import render_charts
 from perf.indexes import status as index_status
 from perf.measure import measure
 from perf.render import queries_md, results_md
@@ -46,6 +47,7 @@ def render() -> None:
     modules: dict[int, ModuleType] = {
         task: importlib.import_module(f"queries.task{task:02d}") for by_task in results.values() for task in by_task
     }
+    render_charts(results, ROOT / "perf" / "charts")
     (ROOT / "perf" / "results.md").write_text(results_md(results, manifest))
     (ROOT / "docs" / "queries.md").write_text(queries_md(results, modules))
 
