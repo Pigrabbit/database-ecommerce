@@ -1,29 +1,27 @@
 {
   "task": 13,
   "label": "after",
-  "measured_at": "2026-12-03T18:30:12+00:00",
+  "measured_at": "2026-12-03T21:19:17+00:00",
   "index_state": {
-    "idx_product_variant_stock": true,
     "idx_cart_status": true,
     "idx_cart_created_status": true,
     "idx_orders_user_purchase": true,
     "products_category": true,
-    "events_user_type_ts": true,
-    "events_type": true
+    "events_user_type_ts": true
   },
   "runs_ms": [
-    48.7482501193881,
-    33.675832906737924,
-    34.398125018924475
+    50.49591604620218,
+    35.803332924842834,
+    36.204125033691525
   ],
-  "median_ms": 34.398125018924475,
+  "median_ms": 36.204125033691525,
   "row_count": 11000,
   "preview": [
     {
       "user_id": "1",
       "purchase_count": "6",
       "last_purchase_at": "2026-11-27 18:50:00",
-      "days_since_last_purchase": "5"
+      "days_since_last_purchase": "6"
     },
     {
       "user_id": "2",
@@ -47,7 +45,7 @@
       "user_id": "5",
       "purchase_count": "7",
       "last_purchase_at": "2026-11-24 19:22:42",
-      "days_since_last_purchase": "8"
+      "days_since_last_purchase": "9"
     },
     {
       "user_id": "6",
@@ -85,7 +83,7 @@
       "store": "MySQL",
       "language": "sql",
       "source": "SELECT u.user_id,\n       COUNT(o.order_id)                            AS purchase_count,\n       MAX(o.ordered_at)                            AS last_purchase_at,\n       TIMESTAMPDIFF(DAY, MAX(o.ordered_at), NOW()) AS days_since_last_purchase\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.user_id\n                  AND o.order_type = 'PURCHASE'\n                  AND o.status <> 'CANCELLED'\nGROUP BY u.user_id\nORDER BY u.user_id",
-      "plan": "-> Group aggregate: max(o.ordered_at), count(o.order_id), max(o.ordered_at)  (cost=31472 rows=10715) (actual time=0.0627..29.4 rows=11000 loops=1)\n    -> Nested loop left join  (cost=21750 rows=97223) (actual time=0.0428..24.6 rows=108611 loops=1)\n        -> Covering index scan on u using PRIMARY  (cost=1112 rows=10715) (actual time=0.0361..0.596 rows=11000 loops=1)\n        -> Filter: ((o.order_type = 'PURCHASE') and (o.`status` <> 'CANCELLED'))  (cost=1.02 rows=9.07) (actual time=748e-6..0.00189 rows=9.8 loops=11000)\n            -> Covering index lookup on o using idx_orders_user_purchase (user_id=u.user_id, order_type='PURCHASE')  (cost=1.02 rows=9.07) (actual time=654e-6..0.00116 rows=10 loops=11000)\n",
+      "plan": "-> Group aggregate: max(o.ordered_at), count(o.order_id), max(o.ordered_at)  (cost=31160 rows=10715) (actual time=0.0634..30.1 rows=11000 loops=1)\n    -> Nested loop left join  (cost=21592 rows=95683) (actual time=0.0559..25.1 rows=108611 loops=1)\n        -> Covering index scan on u using PRIMARY  (cost=1112 rows=10715) (actual time=0.0455..0.635 rows=11000 loops=1)\n        -> Filter: ((o.order_type = 'PURCHASE') and (o.`status` <> 'CANCELLED'))  (cost=1.02 rows=8.93) (actual time=742e-6..0.00193 rows=9.8 loops=11000)\n            -> Covering index lookup on o using idx_orders_user_purchase (user_id=u.user_id, order_type='PURCHASE')  (cost=1.02 rows=8.93) (actual time=645e-6..0.00118 rows=10 loops=11000)\n",
       "full_scan": true,
       "examined": 121000,
       "examined_unit": "rows read"

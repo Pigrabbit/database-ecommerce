@@ -1,31 +1,29 @@
 {
   "task": 11,
   "label": "after",
-  "measured_at": "2026-12-03T18:30:12+00:00",
+  "measured_at": "2026-12-03T21:19:17+00:00",
   "index_state": {
-    "idx_product_variant_stock": true,
     "idx_cart_status": true,
     "idx_cart_created_status": true,
     "idx_orders_user_purchase": true,
     "products_category": true,
-    "events_user_type_ts": true,
-    "events_type": true
+    "events_user_type_ts": true
   },
   "runs_ms": [
-    11.623291065916419,
-    11.96937495842576,
-    11.112875072285533
+    12.869208119809628,
+    12.369208037853241,
+    12.30662502348423
   ],
-  "median_ms": 11.623291065916419,
+  "median_ms": 12.369208037853241,
   "row_count": 1,
   "preview": [
     {
-      "carts_created": "28444",
-      "converted": "20985",
-      "abandoned": "4860",
-      "active": "2599",
-      "never_converted": "7459",
-      "pct_never_converted": "26.22"
+      "carts_created": "28343",
+      "converted": "20921",
+      "abandoned": "4837",
+      "active": "2585",
+      "never_converted": "7422",
+      "pct_never_converted": "26.19"
     }
   ],
   "queries": [
@@ -33,9 +31,9 @@
       "store": "MySQL",
       "language": "sql",
       "source": "SELECT COUNT(*)                                                              AS carts_created,\n       COUNT(CASE WHEN status = 'CONVERTED' THEN 1 END)                      AS converted,\n       COUNT(CASE WHEN status = 'ABANDONED' THEN 1 END)                      AS abandoned,\n       COUNT(CASE WHEN status = 'ACTIVE' THEN 1 END)                         AS active,\n       COUNT(CASE WHEN status <> 'CONVERTED' THEN 1 END)                     AS never_converted,\n       ROUND(100 * COUNT(CASE WHEN status <> 'CONVERTED' THEN 1 END) / NULLIF(COUNT(*), 0), 2) AS pct_never_converted\nFROM cart\nWHERE created_at >= NOW() - INTERVAL 30 DAY",
-      "plan": "-> Aggregate: count(0), count((case when (cart.`status` <> 'CONVERTED') then 1 end)), count(0), count((case when (cart.`status` = 'CONVERTED') then 1 end)), count((case when (cart.`status` = 'ABANDONED') then 1 end)), count((case when (cart.`status` = 'ACTIVE') then 1 end)), count((case when (cart.`status` <> 'CONVERTED') then 1 end))  (cost=16829 rows=1) (actual time=7.1..7.1 rows=1 loops=1)\n    -> Filter: (cart.created_at >= <cache>((now() - interval 30 day)))  (cost=11251 rows=55776) (actual time=0.117..2.18 rows=28444 loops=1)\n        -> Covering index range scan on cart using idx_cart_created_status over ('2026-11-03 18:30:12' <= created_at)  (cost=11251 rows=55776) (actual time=0.116..1.31 rows=28444 loops=1)\n",
+      "plan": "-> Aggregate: count(0), count((case when (cart.`status` <> 'CONVERTED') then 1 end)), count(0), count((case when (cart.`status` = 'CONVERTED') then 1 end)), count((case when (cart.`status` = 'ABANDONED') then 1 end)), count((case when (cart.`status` = 'ACTIVE') then 1 end)), count((case when (cart.`status` <> 'CONVERTED') then 1 end))  (cost=16628 rows=1) (actual time=7.55..7.55 rows=1 loops=1)\n    -> Filter: (cart.created_at >= <cache>((now() - interval 30 day)))  (cost=11117 rows=55110) (actual time=0.153..2.3 rows=28343 loops=1)\n        -> Covering index range scan on cart using idx_cart_created_status over ('2026-11-03 21:19:17' <= created_at)  (cost=11117 rows=55110) (actual time=0.151..1.44 rows=28343 loops=1)\n",
       "full_scan": false,
-      "examined": 28444,
+      "examined": 28343,
       "examined_unit": "rows read"
     }
   ]

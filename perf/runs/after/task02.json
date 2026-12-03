@@ -1,22 +1,20 @@
 {
   "task": 2,
   "label": "after",
-  "measured_at": "2026-12-03T18:30:10+00:00",
+  "measured_at": "2026-12-03T21:19:15+00:00",
   "index_state": {
-    "idx_product_variant_stock": true,
     "idx_cart_status": true,
     "idx_cart_created_status": true,
     "idx_orders_user_purchase": true,
     "products_category": true,
-    "events_user_type_ts": true,
-    "events_type": true
+    "events_user_type_ts": true
   },
   "runs_ms": [
-    4.19516721740365,
-    1.202249899506569,
-    0.9545409120619297
+    8.897291962057352,
+    0.8154171518981457,
+    0.5249581299722195
   ],
-  "median_ms": 1.202249899506569,
+  "median_ms": 0.8154171518981457,
   "row_count": 5,
   "preview": [
     {
@@ -58,8 +56,8 @@
     {
       "store": "Redis",
       "language": "text",
-      "source": "ZRANGE recent:1 +inf (1780770610 BYSCORE REV LIMIT 0 5 WITHSCORES",
-      "plan": "ZRANGE recent:1 +inf (1780770610 BYSCORE REV LIMIT 0 5 WITHSCORES → O(log(N)+M) with N being the number of elements in the sorted set and M the number of elements returned.",
+      "source": "ZRANGE recent:1 +inf (1780780755 BYSCORE REV LIMIT 0 5 WITHSCORES",
+      "plan": "ZRANGE recent:1 +inf (1780780755 BYSCORE REV LIMIT 0 5 WITHSCORES → O(log(N)+M) with N being the number of elements in the sorted set and M the number of elements returned.",
       "full_scan": false,
       "examined": null,
       "examined_unit": ""

@@ -40,7 +40,7 @@ TIME
 Redis:
 
 ```text
-ZRANGE recent:1 +inf (1780770610 BYSCORE REV LIMIT 0 5 WITHSCORES
+ZRANGE recent:1 +inf (1780780755 BYSCORE REV LIMIT 0 5 WITHSCORES
 ```
 
 MongoDB:
@@ -571,7 +571,7 @@ WHERE created_at >= NOW() - INTERVAL 30 DAY
 
 | carts_created | converted | abandoned | active | never_converted | pct_never_converted |
 |---|---|---|---|---|---|
-| 28444 | 20985 | 4860 | 2599 | 7459 | 26.22 |
+| 28343 | 20921 | 4837 | 2585 | 7422 | 26.19 |
 
 1 row in total
 
@@ -623,11 +623,11 @@ ORDER BY u.user_id
 
 | user_id | purchase_count | last_purchase_at | days_since_last_purchase |
 |---|---|---|---|
-| 1 | 6 | 2026-11-27 18:50:00 | 5 |
+| 1 | 6 | 2026-11-27 18:50:00 | 6 |
 | 2 | 8 | 2026-11-02 10:41:33 | 31 |
 | 3 | 4 | 2026-10-12 11:12:00 | 52 |
 | 4 | 3 | 2026-10-25 00:45:52 | 39 |
-| 5 | 7 | 2026-11-24 19:22:42 | 8 |
+| 5 | 7 | 2026-11-24 19:22:42 | 9 |
 | 6 | 1 | 2026-09-21 09:32:59 | 73 |
 | 7 | 7 | 2026-11-18 01:12:57 | 15 |
 | 8 | 9 | 2026-11-30 12:21:08 | 3 |
