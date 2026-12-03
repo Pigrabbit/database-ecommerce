@@ -8,7 +8,7 @@ Hand-written notes, inserted under each task in `perf/results.md` by `python -m 
 
 ## Task 2
 
-Redis: `ZRANGE recent:1 +inf (… BYSCORE REV LIMIT 0 5` is O(log N + M) with M = 5 and N at most 100 (the trim in revision 14), then a MongoDB find by `_id` for the five names. Nothing to optimize.
+Redis: `ZRANGE recent:1 +inf (… BYSCORE REV LIMIT 0 5` is O(log N + M) with M = 5 and N at most 100 (the trim in revision 14), then a MongoDB find by `_id` for the five names. Nothing to optimize; at about 1 ms the median moves by a millisecond between runs.
 
 ## Task 3
 
@@ -45,6 +45,10 @@ Already a lookup on `user_id` (7 orders). `idx_orders_user_purchase` makes it a 
 ## Task 11
 
 `idx_cart_created_status (created_at, status)` is a covering index: the range scan reads only the carts created in the past 30 days (about 28,000) and never touches the table rows.
+
+## Task 12
+
+Rewritten, no index: the original query expanded `(p)-[:IN_CATEGORY]->(c)` for each of the 143,955 order-product rows before counting, which was 1.6M of its 2.55M db hits. The new query keeps each headphones order once (`WITH DISTINCT o`), counts orders per product first, then looks up the category of about 4,600 distinct products: 491,205 db hits, same three rows. The plan already started from a unique-index seek on `Category(name)`, so there was no scan to remove.
 
 ## Task 13
 

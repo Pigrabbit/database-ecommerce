@@ -40,7 +40,7 @@ TIME
 Redis:
 
 ```text
-ZRANGE recent:1 +inf (1780770491 BYSCORE REV LIMIT 0 5 WITHSCORES
+ZRANGE recent:1 +inf (1780770583 BYSCORE REV LIMIT 0 5 WITHSCORES
 ```
 
 MongoDB:
@@ -584,9 +584,12 @@ Neo4j:
 ```cypher
 MATCH (:Category {name: 'headphones'})<-[:IN_CATEGORY]-(:Product)<-[:CONTAINS]-(o:Order {order_type: 'PURCHASE'})
 WHERE o.status <> 'CANCELLED'
-MATCH (o)-[:CONTAINS]->(p:Product)-[:IN_CATEGORY]->(c:Category)
+WITH DISTINCT o
+MATCH (o)-[:CONTAINS]->(p:Product)
+WITH p, count(DISTINCT o) AS orders
+MATCH (p)-[:IN_CATEGORY]->(c:Category)
 WHERE c.name <> 'headphones'
-RETURN p.product_id AS product_id, p.name AS name, c.name AS category, count(DISTINCT o) AS orders
+RETURN p.product_id AS product_id, p.name AS name, c.name AS category, orders
 ORDER BY orders DESC, product_id
 LIMIT 3
 ```
