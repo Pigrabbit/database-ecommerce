@@ -61,7 +61,7 @@ def runtime_chart(results: Results, path: Path) -> Figure:
     _dumbbells(ax, rows, label_all=True, suffix=" ms")
     ax.axvline(LIMIT_MS, color=MUTED, linestyle="--", linewidth=1)
     ax.text(LIMIT_MS, len(tasks) - 0.5, "2 s limit ", color=MUTED, ha="right", va="bottom", fontsize=8)
-    ax.set_xlim(0.5, 5000)
+    ax.set_xlim(*_decades([v for _, b, a in rows for v in (b, a) if v is not None] + [LIMIT_MS * 2]))
     ax.set_xlabel("median runtime, ms (log scale)")
     _legend(figure)
     figure.suptitle("Task runtime, median of 3 runs", x=0.02, ha="left", fontsize=11, color=INK)
@@ -114,7 +114,7 @@ def _examined(results: Results, label_name: str, task: int, store: str) -> float
     if result is None:
         return None
     counts: list[int] = [q.examined for q in result.queries if q.store == store and q.examined is not None]
-    return float(sum(counts)) if counts else None
+    return float(sum(counts)) if sum(counts) > 0 else None
 
 
 def _dumbbells(ax: Axes, rows: list[tuple[int, float | None, float | None]], label_all: bool, suffix: str) -> None:
@@ -144,12 +144,15 @@ def _dumbbells(ax: Axes, rows: list[tuple[int, float | None, float | None]], lab
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(AXIS)
-    if rows:
-        xs: list[float] = [v for _, b, a in rows for v in (b, a) if v is not None]
-        if not label_all:
-            low: int = math.floor(math.log10(min(xs)))
-            high: int = max(math.ceil(math.log10(max(xs) * 3)), low + 1)
-            ax.set_xlim(10**low, 10**high)
+    if rows and not label_all:
+        ax.set_xlim(*_decades([v for _, b, a in rows for v in (b, a) if v is not None]))
+
+
+def _decades(values: list[float]) -> tuple[float, float]:
+    positive: list[float] = [v for v in values if v > 0] or [1.0]
+    low: int = math.floor(math.log10(min(positive)))
+    high: int = max(math.ceil(math.log10(max(positive) * 3)), low + 1)
+    return 10.0**low, 10.0**high
 
 
 def _number(value: float) -> str:

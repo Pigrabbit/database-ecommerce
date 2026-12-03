@@ -1297,7 +1297,7 @@ Median **8.0 ms** (runs: 8.6, 8.0, 7.4 ms), 1,306 rows.
 
 ## Task 5: View count per product
 
-`events_type {"meta.type": 1}` lets the `$match` read only the `view` buckets of the time-series collection (65,630 of 168,260). The runtime does not change: the cost is unpacking and grouping all 314,000 view events, which the task needs, plus the `$unionWith` that reads all 5,500 products so products with no views are listed (the remaining `COLLSCAN`, on `products`). Both are inherent to "every product, ordered by views". Making it faster needs a stored view count per product, a denormalization the team decided against for now (rev 8 stays the 1.5 example).
+`events_type {"meta.type": 1}` lets the `$match` read only the `view` buckets of the time-series collection (65,630 of 168,295). The runtime does not change: the cost is unpacking and grouping all 314,000 view events, which the task needs, plus the `$unionWith` that reads all 5,500 products so products with no views are listed (the remaining `COLLSCAN`, on `products`). Both are inherent to "every product, ordered by views". Making it faster needs a stored view count per product, a denormalization the team decided against for now (rev 8 stays the 1.5 example).
 
 ### Before
 
@@ -2050,7 +2050,7 @@ Median **192.7 ms** (runs: 206.9, 192.7, 190.0 ms), 5,500 rows.
 
 ## Task 6: Sarah's searches, past 30 days, by frequency and time of day
 
-`events_user_type_ts {"meta.user_id": 1, "meta.type": 1, ts: 1}` goes straight to Sarah's search buckets in the 30-day window (6 buckets instead of about 50,000 checked by time only). The time-series collection's default index is on the whole `meta` object, which a filter on `meta.user_id` and `meta.type` cannot use.
+`events_user_type_ts {"meta.user_id": 1, "meta.type": 1, ts: 1}` goes straight to Sarah's search buckets in the 30-day window (6 buckets instead of 50,226 checked by time only). The time-series collection's default index is on the whole `meta` object, which a filter on `meta.user_id` and `meta.type` cannot use.
 
 ### Before
 
@@ -3135,7 +3135,7 @@ Median **11.6 ms** (runs: 11.6, 12.0, 11.1 ms), 1 rows.
 
 ## Task 12: Top 3 co-purchased with headphones
 
-Rewritten, no index: the original query expanded `(p)-[:IN_CATEGORY]->(c)` for each of the 143,955 order-product rows before counting, which was 1.6M of its 2.55M db hits. The new query keeps each headphones order once (`WITH DISTINCT o`), counts orders per product first, then looks up the category of about 4,600 distinct products: 491,205 db hits, same three rows. The plan already started from a unique-index seek on `Category(name)`, so there was no scan to remove.
+Rewritten, no index: the original query expanded `(p)-[:IN_CATEGORY]->(c)` for each of the 143,955 order-product rows before counting, which was 1.6M of its 2.55M db hits. The new query keeps each headphones order once (`WITH DISTINCT o`), counts orders per product first, then looks up the category of about 4,600 distinct products: 491,205 db hits, same three rows. The plan already started from a unique-index seek on `Category(name)`, so there was no scan to remove. The `before` numbers come from the original query (commit `81b315a^`, also kept as `ORIGINAL` in `tests/test_task12.py`); rerunning `--label before` now measures the rewritten query.
 
 ### Before
 

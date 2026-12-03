@@ -128,7 +128,7 @@ The Neo4j loader deletes every node (`CALL { DETACH DELETE } IN TRANSACTIONS`), 
 - `perf/charts/runtime.png` and `perf/charts/examined.png`: runtime and the work each plan reports (rows read, documents examined, db hits), before and after
 - `docs/queries.md`: each task's queries and its first 10 result rows
 
-The query indexes added for performance live outside the init schema, in [`schema/mysql/perf-indexes.sql`](schema/mysql/perf-indexes.sql) and [`schema/mongo/perf-indexes.json`](schema/mongo/perf-indexes.json), so "before" can be measured again at any time. Loaders keep indexes, so drop them before reloading data.
+The query indexes added for performance live outside the init schema, in [`schema/mysql/perf-indexes.sql`](schema/mysql/perf-indexes.sql) and [`schema/mongo/perf-indexes.json`](schema/mongo/perf-indexes.json), so "before" can be measured again at any time (except Task 12, whose query was rewritten; its baseline is the original query, see `perf/notes.md`). Loaders keep indexes, so drop them before reloading data.
 
 ```bash
 uv run python -m perf.indexes drop                  # baseline: keys only

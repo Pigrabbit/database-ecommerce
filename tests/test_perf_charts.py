@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -55,3 +57,17 @@ def test_render_charts(tmp_path: Path) -> None:
     paths = render_charts(results, tmp_path)
     assert [p.name for p in paths] == ["runtime.png", "examined.png"]
     assert all(p.read_bytes().startswith(PNG_SIGNATURE) for p in paths)
+
+
+@pytest.mark.filterwarnings("error")
+def test_examined_chart_zero_value(tmp_path: Path) -> None:
+    empty = [query_result("MongoDB", examined=0)]
+    results = {"before": {1: task_result(1, queries=empty)}, "after": {1: task_result(1, "after", queries=empty)}}
+    examined_chart(results, tmp_path / "examined.png")
+    assert (tmp_path / "examined.png").exists()
+
+
+def test_runtime_chart_fits_slow_and_fast_tasks(tmp_path: Path) -> None:
+    results = {"before": {1: task_result(1, "before", 12000.0)}, "after": {1: task_result(1, "after", 0.05)}}
+    low, high = runtime_chart(results, tmp_path / "runtime.png").axes[0].get_xlim()
+    assert low <= 0.05 and high >= 12000.0

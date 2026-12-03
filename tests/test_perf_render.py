@@ -75,3 +75,10 @@ def test_queries_md_prefers_after() -> None:
     module = SimpleNamespace(__doc__="d", run=lambda: [])
     results = {"before": {1: task_result(1, row_count=3)}, "after": {1: task_result(1, "after", row_count=5)}}
     assert "5 rows in total" in queries_md(results, {1: module})
+
+
+def test_after_only_task_renders() -> None:
+    module = SimpleNamespace(__doc__="d", run=lambda: [])
+    results = {"before": {1: task_result(1)}, "after": {14: task_result(14, "after", row_count=2)}}
+    assert "| 14 |" in results_md(results, MANIFEST)
+    assert "2 rows in total" in queries_md(results, {1: module, 14: module})
