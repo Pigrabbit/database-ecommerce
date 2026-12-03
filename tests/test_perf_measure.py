@@ -99,12 +99,13 @@ def test_measure_fake_task(monkeypatch: pytest.MonkeyPatch) -> None:
     rows = [{"id": i} for i in range(12)]
     monkeypatch.setattr(Sql, "run", lambda self: rows)
     monkeypatch.setattr(Sql, "explain", lambda self: "-> Table scan on t  (actual time=0..1 rows=12 loops=1)")
-    fake = SimpleNamespace(run=lambda: SQL.run())
+    calls: list[int] = []
+    fake = SimpleNamespace(run=lambda: calls.append(1) or SQL.run())
     monkeypatch.setattr(measure_module.importlib, "import_module", lambda name: fake)
 
     result = measure(7, "before", {"idx": False})
 
-    assert len(result.runs_ms) == 3
+    assert len(result.runs_ms) == 3 and len(calls) == 4  # one untimed warm-up
     assert result.median_ms == statistics.median(result.runs_ms)
     assert result.row_count == 12
     assert len(result.preview) == 10 and result.preview[0] == {"id": "0"}

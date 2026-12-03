@@ -70,12 +70,11 @@ def measure(task: int, label: str, index_state: dict[str, bool], runs: int = 3) 
     runs_ms: list[float] = []
     rows: list[dict] = []
     recorded: list[Query] = []
-    for i in range(runs):
-        if i == 0:
-            with recording() as recorded:
-                rows, elapsed = _timed(module)
-        else:
-            rows, elapsed = _timed(module)
+    # Untimed warm-up: the first call in a process pays for connections and plan compilation, and recording patches Query.run.
+    with recording() as recorded:
+        module.run()
+    for _ in range(runs):
+        rows, elapsed = _timed(module)
         runs_ms.append(elapsed)
     return TaskResult(
         task=task,
