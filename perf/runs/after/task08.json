@@ -1,7 +1,7 @@
 {
   "task": 8,
   "label": "after",
-  "measured_at": "2026-12-03T18:28:17+00:00",
+  "measured_at": "2026-12-03T18:30:11+00:00",
   "index_state": {
     "idx_product_variant_stock": true,
     "idx_cart_status": true,
@@ -12,11 +12,11 @@
     "events_type": true
   },
   "runs_ms": [
-    6.82445801794529,
-    6.141417194157839,
-    5.484250141307712
+    5.546542117372155,
+    5.426041083410382,
+    5.325417034327984
   ],
-  "median_ms": 6.141417194157839,
+  "median_ms": 5.426041083410382,
   "row_count": 7,
   "preview": [
     {
@@ -109,7 +109,7 @@
       "store": "MySQL",
       "language": "sql",
       "source": "SELECT o.order_id,\n       o.order_type,\n       o.status,\n       o.ordered_at,\n       o.total,\n       pm.type  AS payment_type,\n       pm.brand AS payment_brand,\n       pm.last4 AS payment_last4,\n       so.name  AS shipping_option,\n       (SELECT JSON_ARRAYAGG(JSON_OBJECT('order_item_id', oi.order_item_id,\n                                         'sku',           pv.sku,\n                                         'product',       p.name,\n                                         'quantity',      oi.quantity,\n                                         'unit_price',    oi.unit_price))\n        FROM order_item oi\n        JOIN product_variant pv ON pv.variant_id = oi.variant_id\n        JOIN product p          ON p.product_id = pv.product_id\n        WHERE oi.order_id = o.order_id) AS items\nFROM orders o\nJOIN shipping_option so     ON so.shipping_option_id = o.shipping_option_id\nLEFT JOIN payment pay       ON pay.order_id = o.order_id AND pay.status = 'APPROVED'\nLEFT JOIN payment_method pm ON pm.payment_method_id = pay.payment_method_id\nWHERE o.user_id = 1\nORDER BY o.order_id",
-      "plan": "-> Nested loop left join  (cost=9.83 rows=7.04) (actual time=0.0169..0.0258 rows=7 loops=1)\n    -> Nested loop left join  (cost=7.36 rows=7.04) (actual time=0.0149..0.0219 rows=7 loops=1)\n        -> Nested loop inner join  (cost=4.9 rows=7) (actual time=0.0108..0.013 rows=7 loops=1)\n            -> Filter: (o.shipping_option_id is not null)  (cost=2.45 rows=7) (actual time=0.00875..0.00942 rows=7 loops=1)\n                -> Index lookup on o using fk_orders_user (user_id=1)  (cost=2.45 rows=7) (actual time=0.00854..0.00892 rows=7 loops=1)\n            -> Single-row index lookup on so using PRIMARY (shipping_option_id=o.shipping_option_id)  (cost=0.264 rows=1) (actual time=357e-6..369e-6 rows=1 loops=7)\n        -> Filter: (pay.`status` = 'APPROVED')  (cost=0.266 rows=1.01) (actual time=0.0011..0.0012 rows=0.857 loops=7)\n            -> Index lookup on pay using fk_payment_order (order_id=o.order_id)  (cost=0.266 rows=1.01) (actual time=964e-6..0.00105 rows=0.857 loops=7)\n    -> Single-row index lookup on pm using PRIMARY (payment_method_id=pay.payment_method_id)  (cost=0.264 rows=1) (actual time=446e-6..458e-6 rows=0.857 loops=7)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: json_arrayagg(json_object('order_item_id',oi.order_item_id,'sku',pv.sku,'product',p.`name`,'quantity',oi.quantity,'unit_price',oi.unit_price))  (cost=2.49 rows=1) (actual time=0.00421..0.00423 rows=1 loops=7)\n        -> Nested loop inner join  (cost=2.27 rows=2.16) (actual time=0.00258..0.00308 rows=1.43 loops=7)\n            -> Nested loop inner join  (cost=1.51 rows=2.16) (actual time=0.00188..0.0022 rows=1.43 loops=7)\n                -> Index lookup on oi using uk_order_item_order_variant (order_id=o.order_id)  (cost=0.757 rows=2.16) (actual time=0.00121..0.00132 rows=1.43 loops=7)\n                -> Single-row index lookup on pv using PRIMARY (variant_id=oi.variant_id)  (cost=0.296 rows=1) (actual time=517e-6..521e-6 rows=1 loops=10)\n            -> Single-row index lookup on p using PRIMARY (product_id=pv.product_id)  (cost=0.296 rows=1) (actual time=521e-6..529e-6 rows=1 loops=10)\n",
+      "plan": "-> Nested loop left join  (cost=12.5 rows=7.04) (actual time=0.0348..0.0442 rows=7 loops=1)\n    -> Nested loop left join  (cost=10 rows=7.04) (actual time=0.0328..0.0401 rows=7 loops=1)\n        -> Nested loop inner join  (cost=4.9 rows=7) (actual time=0.0105..0.0128 rows=7 loops=1)\n            -> Filter: (o.shipping_option_id is not null)  (cost=2.45 rows=7) (actual time=0.00513..0.00575 rows=7 loops=1)\n                -> Index lookup on o using fk_orders_user (user_id=1)  (cost=2.45 rows=7) (actual time=0.00496..0.00542 rows=7 loops=1)\n            -> Single-row index lookup on so using PRIMARY (shipping_option_id=o.shipping_option_id)  (cost=0.264 rows=1) (actual time=333e-6..339e-6 rows=1 loops=7)\n        -> Filter: (pay.`status` = 'APPROVED')  (cost=0.647 rows=1.01) (actual time=0.0011..0.00121 rows=0.857 loops=7)\n            -> Index lookup on pay using fk_payment_order (order_id=o.order_id)  (cost=0.647 rows=1.01) (actual time=970e-6..0.00106 rows=0.857 loops=7)\n    -> Single-row index lookup on pm using PRIMARY (payment_method_id=pay.payment_method_id)  (cost=0.264 rows=1) (actual time=464e-6..470e-6 rows=0.857 loops=7)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: json_arrayagg(json_object('order_item_id',oi.order_item_id,'sku',pv.sku,'product',p.`name`,'quantity',oi.quantity,'unit_price',oi.unit_price))  (cost=2.49 rows=1) (actual time=0.00398..0.00401 rows=1 loops=7)\n        -> Nested loop inner join  (cost=2.27 rows=2.16) (actual time=0.00236..0.00291 rows=1.43 loops=7)\n            -> Nested loop inner join  (cost=1.51 rows=2.16) (actual time=0.00178..0.00213 rows=1.43 loops=7)\n                -> Index lookup on oi using uk_order_item_order_variant (order_id=o.order_id)  (cost=0.757 rows=2.16) (actual time=0.00115..0.00127 rows=1.43 loops=7)\n                -> Single-row index lookup on pv using PRIMARY (variant_id=oi.variant_id)  (cost=0.296 rows=1) (actual time=504e-6..504e-6 rows=1 loops=10)\n            -> Single-row index lookup on p using PRIMARY (product_id=pv.product_id)  (cost=0.296 rows=1) (actual time=454e-6..467e-6 rows=1 loops=10)\n",
       "full_scan": false,
       "examined": 56,
       "examined_unit": "rows read"

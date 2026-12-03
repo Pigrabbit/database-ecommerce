@@ -1,7 +1,7 @@
 {
   "task": 10,
   "label": "after",
-  "measured_at": "2026-12-03T18:28:17+00:00",
+  "measured_at": "2026-12-03T18:30:11+00:00",
   "index_state": {
     "idx_product_variant_stock": true,
     "idx_cart_status": true,
@@ -12,11 +12,11 @@
     "events_type": true
   },
   "runs_ms": [
-    5.595499882474542,
-    5.9460001066327095,
-    6.23720814473927
+    4.6790409833192825,
+    5.026208003982902,
+    5.131958052515984
   ],
-  "median_ms": 5.9460001066327095,
+  "median_ms": 5.026208003982902,
   "row_count": 1,
   "preview": [
     {
@@ -32,7 +32,7 @@
       "store": "MySQL",
       "language": "sql",
       "source": "WITH purchases AS (\n    SELECT user_id,\n           ordered_at,\n           LAG(ordered_at) OVER (ORDER BY ordered_at) AS prev_at\n    FROM orders\n    WHERE user_id = 1\n      AND order_type = 'PURCHASE'\n      AND status <> 'CANCELLED'\n)\nSELECT user_id,\n       COUNT(*)                                                         AS purchase_count,\n       MIN(ordered_at)                                                  AS first_purchase_at,\n       MAX(ordered_at)                                                  AS last_purchase_at,\n       ROUND(AVG(TIMESTAMPDIFF(SECOND, prev_at, ordered_at)) / 86400, 2) AS avg_days_between\nFROM purchases\nGROUP BY user_id",
-      "plan": "-> Table scan on <temporary>  (actual time=0.0376..0.0377 rows=1 loops=1)\n    -> Aggregate using temporary table  (actual time=0.0375..0.0375 rows=1 loops=1)\n        -> Table scan on purchases  (cost=1.03..3.18 rows=6) (actual time=0.0295..0.0298 rows=6 loops=1)\n            -> Materialize CTE purchases  (cost=0.6..0.6 rows=6) (actual time=0.0293..0.0293 rows=6 loops=1)\n                -> Window aggregate with buffering: lag(orders.ordered_at) OVER (ORDER BY orders.ordered_at )   (cost=0 rows=6) (actual time=0.0232..0.0265 rows=6 loops=1)\n                    -> Sort: orders.ordered_at  (cost=1.51 rows=6) (actual time=0.0148..0.015 rows=6 loops=1)\n                        -> Filter: ((orders.order_type = 'PURCHASE') and (orders.`status` <> 'CANCELLED'))  (cost=1.51 rows=6) (actual time=0.007..0.00871 rows=6 loops=1)\n                            -> Covering index lookup on orders using idx_orders_user_purchase (user_id=1, order_type='PURCHASE')  (cost=1.51 rows=6) (actual time=0.00613..0.00742 rows=6 loops=1)\n",
+      "plan": "-> Table scan on <temporary>  (actual time=0.0225..0.0225 rows=1 loops=1)\n    -> Aggregate using temporary table  (actual time=0.0223..0.0223 rows=1 loops=1)\n        -> Table scan on purchases  (cost=1.03..3.18 rows=6) (actual time=0.0177..0.018 rows=6 loops=1)\n            -> Materialize CTE purchases  (cost=0.6..0.6 rows=6) (actual time=0.0174..0.0174 rows=6 loops=1)\n                -> Window aggregate with buffering: lag(orders.ordered_at) OVER (ORDER BY orders.ordered_at )   (cost=0 rows=6) (actual time=0.0123..0.015 rows=6 loops=1)\n                    -> Sort: orders.ordered_at  (cost=1.51 rows=6) (actual time=0.00796..0.008 rows=6 loops=1)\n                        -> Filter: ((orders.order_type = 'PURCHASE') and (orders.`status` <> 'CANCELLED'))  (cost=1.51 rows=6) (actual time=0.00333..0.0045 rows=6 loops=1)\n                            -> Covering index lookup on orders using idx_orders_user_purchase (user_id=1, order_type='PURCHASE')  (cost=1.51 rows=6) (actual time=0.00313..0.00379 rows=6 loops=1)\n",
       "full_scan": false,
       "examined": 6,
       "examined_unit": "rows read"
