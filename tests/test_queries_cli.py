@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 import queries.__main__ as cli
@@ -36,4 +38,5 @@ def test_render_task_shows_query_and_rows() -> None:
     text = cli.render(10)
     assert text.startswith("=== Task 10 ===")
     assert "MySQL:" in text
-    assert "1 row in" in text
+    # CI does not load data, so check the summary line, not a row count.
+    assert re.search(r"\n\d[\d,]* rows? in [\d,.]+ ms\n$", text)
