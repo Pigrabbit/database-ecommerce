@@ -60,7 +60,7 @@ Attributes and options per top-level category (full field list in [`schema/mongo
 | kitchen | `material`, `capacity_l` (cookware only), `dishwasher_safe`, `weight_g` | `diameter_cm` (cookware only) |
 | books | `author`, `isbn`, `pages`, `language` | `format` |
 
-On the generated data this is 5,500 product documents with 13,370 variants. Tasks 1 and 4 read only MongoDB (7.9 ms and 12.2 ms, `perf/results.md`), for example Task 4 in [`queries/task04.py`](../../queries/task04.py):
+On the generated data this is 5,500 product documents with 13,467 variants. Tasks 1 and 4 read only MongoDB (7.9 ms and 12.2 ms, `perf/results.md`), for example Task 4 in [`queries/task04.py`](../../queries/task04.py):
 
 ```js
 db.products.find(
