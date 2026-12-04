@@ -3069,7 +3069,7 @@ Median **12.2 ms** (runs: 12.2, 12.2, 12.2 ms), 1 rows.
 
 ## Task 12: Top 3 co-purchased with headphones
 
-Rewritten, no index: the original query expanded `(p)-[:IN_CATEGORY]->(c)` for each of the 143,955 order-product rows before counting, which was 1.6M of its 2.55M db hits. The new query keeps each headphones order once (`WITH DISTINCT o`), counts orders per product first, then looks up the category of about 4,600 distinct products: 491,205 db hits, same three rows. The plan already started from a unique-index seek on `Category(name)`, so there was no scan to remove. The `before` numbers come from the original query (commit `81b315a^`, also kept as `ORIGINAL` in `tests/test_task12.py`); rerunning `--label before` now measures the rewritten query.
+Rewritten, no index: the original query expanded `(p)-[:IN_CATEGORY]->(c)` for each of the 143,955 order-product rows before counting, which was 1.6M of its 2.55M db hits. The new query keeps each headphones order once (`WITH DISTINCT o`), counts orders per product first (5,403 products), and the planner sorts those counts before it follows `IN_CATEGORY`, from the top down, stopping once 3 products outside headphones pass the filter: 3 expansions and 12 db hits instead of 1.6M. 491,205 db hits in total, same three rows. The plan already started from a unique-index seek on `Category(name)`, so there was no scan to remove. The `before` numbers come from the original query (commit `81b315a^`, also kept as `ORIGINAL` in `tests/test_task12.py`); rerunning `--label before` now measures the rewritten query.
 
 ### Before
 
