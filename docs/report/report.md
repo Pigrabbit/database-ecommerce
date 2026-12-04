@@ -2,6 +2,8 @@
 
 MPCS 53001 Databases, Autumn 2026
 
+**Group 9:** Donghyuk Kang, Ryan Hsu, Sean Neiza
+
 ## Contents
 
 - Introduction

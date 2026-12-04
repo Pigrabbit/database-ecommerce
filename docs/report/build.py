@@ -25,7 +25,11 @@ GITHUB = "https://github.com/Pigrabbit/database-ecommerce"
 TASKS = range(1, 14)
 CELL_LIMIT = 100
 MYSQL_PLAN_LINES = 12
-TITLE = "# E-Commerce Polyglot Database: Final Report\n\nMPCS 53001 Databases, Autumn 2026\n"
+TITLE = (
+    "# E-Commerce Polyglot Database: Final Report\n\n"
+    "MPCS 53001 Databases, Autumn 2026\n\n"
+    "**Group 9:** Donghyuk Kang, Ryan Hsu, Sean Neiza\n"
+)
 
 PART1 = [
     "1-1-database-choice.md",
