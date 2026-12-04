@@ -1,0 +1,40 @@
+{
+  "task": 11,
+  "label": "before",
+  "measured_at": "2026-12-03T22:08:09+00:00",
+  "index_state": {
+    "idx_cart_status": false,
+    "idx_cart_created_status": false,
+    "idx_orders_user_purchase": false,
+    "products_category": false,
+    "events_user_type_ts": false
+  },
+  "runs_ms": [
+    21.245332900434732,
+    19.49041709303856,
+    19.25799995660782
+  ],
+  "median_ms": 19.49041709303856,
+  "row_count": 1,
+  "preview": [
+    {
+      "carts_created": "28319",
+      "converted": "20900",
+      "abandoned": "4835",
+      "active": "2584",
+      "never_converted": "7419",
+      "pct_never_converted": "26.20"
+    }
+  ],
+  "queries": [
+    {
+      "store": "MySQL",
+      "language": "sql",
+      "source": "SELECT COUNT(*)                                                              AS carts_created,\n       COUNT(CASE WHEN status = 'CONVERTED' THEN 1 END)                      AS converted,\n       COUNT(CASE WHEN status = 'ABANDONED' THEN 1 END)                      AS abandoned,\n       COUNT(CASE WHEN status = 'ACTIVE' THEN 1 END)                         AS active,\n       COUNT(CASE WHEN status <> 'CONVERTED' THEN 1 END)                     AS never_converted,\n       ROUND(100 * COUNT(CASE WHEN status <> 'CONVERTED' THEN 1 END) / NULLIF(COUNT(*), 0), 2) AS pct_never_converted\nFROM cart\nWHERE created_at >= NOW() - INTERVAL 30 DAY",
+      "plan": "-> Aggregate: count(0), count((case when (cart.`status` <> 'CONVERTED') then 1 end)), count(0), count((case when (cart.`status` = 'CONVERTED') then 1 end)), count((case when (cart.`status` = 'ABANDONED') then 1 end)), count((case when (cart.`status` = 'ACTIVE') then 1 end)), count((case when (cart.`status` <> 'CONVERTED') then 1 end))  (cost=9313 rows=1) (actual time=14.7..14.7 rows=1 loops=1)\n    -> Filter: (cart.created_at >= <cache>((now() - interval 30 day)))  (cost=4716 rows=45961) (actual time=0.155..9.68 rows=28319 loops=1)\n        -> Table scan on cart  (cost=4716 rows=137898) (actual time=0.152..6.92 rows=138008 loops=1)\n",
+      "full_scan": true,
+      "examined": 138008,
+      "examined_unit": "rows read"
+    }
+  ]
+}

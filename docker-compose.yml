@@ -18,7 +18,8 @@ services:
       - "${MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./schema/mysql:/docker-entrypoint-initdb.d:ro
+      # Only the schema: perf-indexes.sql in the same folder must not run at init (it is applied by `python -m perf.indexes`).
+      - ./schema/mysql/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root}"]
       interval: 5s

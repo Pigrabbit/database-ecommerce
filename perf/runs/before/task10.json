@@ -1,0 +1,39 @@
+{
+  "task": 10,
+  "label": "before",
+  "measured_at": "2026-12-03T22:08:09+00:00",
+  "index_state": {
+    "idx_cart_status": false,
+    "idx_cart_created_status": false,
+    "idx_orders_user_purchase": false,
+    "products_category": false,
+    "events_user_type_ts": false
+  },
+  "runs_ms": [
+    5.65387518145144,
+    5.7720409240573645,
+    5.677167093381286
+  ],
+  "median_ms": 5.677167093381286,
+  "row_count": 1,
+  "preview": [
+    {
+      "user_id": "1",
+      "purchase_count": "6",
+      "first_purchase_at": "2026-01-08 02:10:00",
+      "last_purchase_at": "2026-11-27 18:50:00",
+      "avg_days_between": "64.74"
+    }
+  ],
+  "queries": [
+    {
+      "store": "MySQL",
+      "language": "sql",
+      "source": "WITH purchases AS (\n    SELECT user_id,\n           ordered_at,\n           LAG(ordered_at) OVER (ORDER BY ordered_at) AS prev_at\n    FROM orders\n    WHERE user_id = 1\n      AND order_type = 'PURCHASE'\n      AND status <> 'CANCELLED'\n)\nSELECT user_id,\n       COUNT(*)                                                         AS purchase_count,\n       MIN(ordered_at)                                                  AS first_purchase_at,\n       MAX(ordered_at)                                                  AS last_purchase_at,\n       ROUND(AVG(TIMESTAMPDIFF(SECOND, prev_at, ordered_at)) / 86400, 2) AS avg_days_between\nFROM purchases\nGROUP BY user_id",
+      "plan": "-> Table scan on <temporary>  (actual time=0.0243..0.0244 rows=1 loops=1)\n    -> Aggregate using temporary table  (actual time=0.0242..0.0242 rows=1 loops=1)\n        -> Table scan on purchases  (cost=1.07..3.29 rows=7) (actual time=0.0193..0.0195 rows=6 loops=1)\n            -> Materialize CTE purchases  (cost=0.7..0.7 rows=7) (actual time=0.0191..0.0191 rows=6 loops=1)\n                -> Window aggregate with buffering: lag(orders.ordered_at) OVER (ORDER BY orders.ordered_at )   (cost=0 rows=7) (actual time=0.0143..0.0168 rows=6 loops=1)\n                    -> Sort: orders.ordered_at  (cost=2.04 rows=7) (actual time=0.00988..0.00996 rows=6 loops=1)\n                        -> Filter: ((orders.order_type = 'PURCHASE') and (orders.`status` <> 'CANCELLED'))  (cost=2.04 rows=7) (actual time=0.00554..0.00654 rows=6 loops=1)\n                            -> Index lookup on orders using fk_orders_user (user_id=1)  (cost=2.04 rows=7) (actual time=0.00504..0.00546 rows=7 loops=1)\n",
+      "full_scan": false,
+      "examined": 7,
+      "examined_unit": "rows read"
+    }
+  ]
+}
