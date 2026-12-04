@@ -2263,7 +2263,7 @@ Plan after: **MySQL** · full scan · 121,000 rows read
 
 Work was split by GitHub issue: each one had an owner and was merged through a pull request reviewed by a teammate. The issue and PR numbers are in the repository.
 
-**Donghyuk Kang (DH, Pigrabbit)**
+**Donghyuk Kang (Pigrabbit)**
 - Infrastructure: Docker Compose for the four stores, the Python project skeleton with one query class per store, GitHub Actions CI
 - Design: the v1 design draft (Parts 1.1, 1.2, 1.3, 1.6), the MySQL DDL and ERD, the MongoDB collections, validators, and indexes
 - Data: the generator contract, the data generator, Sarah's scripted history, the MySQL and MongoDB loaders
@@ -2271,15 +2271,15 @@ Work was split by GitHub issue: each one had an owner and was merged through a p
 - Performance: the `perf` harness, the before and after runs, the MySQL and MongoDB indexes, and the Task 12 Cypher rewrite
 - Write-ups: 1.1, 1.2, 1.3, 1.5, 1.6, 1.7, 1.9; the revision log; report assembly
 
-**TODO full name (RH, ryan-hsu-17)**
+**Ryan Hsu (ryan-hsu-17)**
 - Design: the Redis key design and the Neo4j graph model
 - Data: the Redis and Neo4j loaders, the data checks (`generator.check`)
 - Queries: Tasks 1, 2, 5, 7, 12
 - Performance: the MySQL version of Task 12, timed against the Cypher query for the comparison in 1.10
 - Write-ups: 1.4, 1.8, 1.10; the README
 
-**TODO full name (slneiza)**
-- Queries: first drafts of Tasks 8 and 9, which DH reworked and merged
+**Sean Neiza (slneiza)**
+- Queries: first drafts of Tasks 8 and 9
 
 # Citations and use of AI
 
@@ -2288,145 +2288,157 @@ We added a citation in the same pull request where a source was used, so the lis
 Most entries are Claude (Claude Code), which we used as a pair programmer: drafting code from an issue we had written, explaining database features, and drafting write-ups from our own notes and measurements. The design decisions were ours, and the entries record where we changed or rejected a suggestion. For example, we rejected regenerating the data to keep Sarah's Task 6 result fixed (entry 16), kept two separate cart indexes instead of a merged one that only matched them with a plan hint (entry 20), and corrected one of our own revision log claims after reading MongoDB's time-series documentation and source (entry 19). Every number in this report comes from our own runs, not from the AI.
 
 **[1] Claude Opus 5.5 (Claude Code)**  
-2026-11-27, DH. Used for: #3: Docker Compose setup
+2026-11-27, Donghyuk Kang. Used for: #3: Docker Compose setup
 
 - *What we learned:* A Compose setup for the four stores, with credentials and ports in `.env`
 - *Our take:* Adapted. Kept the compose structure. We chose the versions, ports, and DB accounts, and added GUI client instructions to the README
 
 **[2] Claude Opus 5.5 (Claude Code)**  
-2026-11-27, DH. Used for: #4: Python project skeleton
+2026-11-27, Donghyuk Kang. Used for: #4: Python project skeleton
 
 - *What we learned:* A uv project layout with one connection helper per store, a smoke script, query classes per store with `run()`, `explain()` and `source()`
 - *Our take:* Adapted. We replaced the planned raw query files (`taskNN.sql`, `.js`, ...) with one `taskNN.py` per task holding its queries as `Sql` / `Cypher` / `RedisCommands` / `MongoFind` / `MongoAggregate` objects, and kept per-task result tests optional
 
 **[3] Claude Opus 5.5 (Claude Code)**  
-2026-11-28, DH. Used for: #5: ERD Documentation
+2026-11-28, Donghyuk Kang. Used for: #5: ERD Documentation
 
 - *What we learned:* Writing a crow's foot ERD in Mermaid split by domain
 - *Our take:* Adapted. We split the ERD by domain for the report
 
 **[4] Claude Opus 5.5 (Claude Code)**  
-2026-11-28, DH. Used for: GitHub Actions CI
+2026-11-28, Donghyuk Kang. Used for: GitHub Actions CI
 
 - *What we learned:* A workflow that starts the Compose databases on the runner, runs the smoke script and pytest, and a `REQUIRE_DB=1` switch in `tests/conftest.py` so CI fails instead of skipping `db` tests when a database is down
 - *Our take:* Adapted. We chose uv over pip and left out lint and data loading for now. Load steps will be added once the loaders exist
 
 **[5] Claude Opus 5.5 (Claude Code)**  
-2026-11-28, DH. Used for: #6: MongoDB Time Series collection and schema documentation
+2026-11-28, Donghyuk Kang. Used for: #6: MongoDB Time Series collection and schema documentation
 
 - *What we learned:* Time-series collections bucket documents by `metaField` and time; a high-cardinality field like `session_id` in `metaField` makes tiny buckets. MongoDB 8.0 time-series collections do not support schema validators. MongoDB docs: [Time Series Collection Limitations](https://www.mongodb.com/docs/v8.0/core/timeseries/timeseries-limitations/)
 - *Our take:* Adapted. We chose a time-series collection for events and kept `session_id` out of `meta` as suggested.
 
 **[6] Claude Opus 5.5 (Claude Code)**  
-2026-11-28, DH. Used for: #10: Generator contract
+2026-11-28, Donghyuk Kang. Used for: #10: Generator contract
 
 - *What we learned:* A JSONL contract with one file per MySQL table plus the two MongoDB collections, plain JSON with money as strings and UTC timestamps, a hand-written sample dataset whose foreign keys resolve, and a test that checks the samples against `schema.sql`
 - *Our take:* Adapted. We kept plain JSON for every file instead of Extended JSON for the MongoDB files, so the Redis and Neo4j loaders need no BSON parsing. We kept containers in UTC and convert to America/Chicago only in Task 6.
 
 **[7] Claude Opus 5.5 (Claude Code)**  
-2026-11-28, DH. Used for: #11: Data generator
+2026-11-28, Donghyuk Kang. Used for: #11: Data generator
 
 - *What we learned:* A seeded generator in stdlib `random` with Faker only for small name and address pools, popularity weights by Zipf rank, a cumulative-weight sampler that only picks products created before a given time, and a contract test run on both the samples and a `--scale 0.01` output
 - *Our take:* Adapted. We kept the planted patterns (popularity skew, headphones co-purchase companions, ~10% low stock) so task results are easy to explain, and left Sarah's history to #12
 
 **[8] Claude Opus 5.5 (Claude Code)**  
-2026-11-29, DH. Used for: #12: Sarah's history
+2026-11-29, Donghyuk Kang. Used for: #12: Sarah's history
 
 - *What we learned:* A scripted history for Sarah in `generator/sarah.py`, with every time set as `NOW` − *d* days at a fixed America/Chicago time. It is written before the random data so her rows get the lowest IDs, and a test checks each item on the spec's Sarah list
 - *Our take:* Adapted. Claude suggested picking her products from the random catalog by rule. We pinned the story's products (dress, headphones, ceramic vase, skillet, book) as products 1–5 instead, so they exist at every `--scale`. We also give all of her orders and returns shipment and status history rows, which matches the story
 
 **[9] Claude Opus 5.5 (Claude Code)**  
-2026-11-29, DH. Used for: #13: MySQL loader
+2026-11-29, Donghyuk Kang. Used for: #13: MySQL loader
 
 - *What we learned:* A loader that truncates every table with foreign key checks off, then inserts the JSONL files in `schema.sql` order with batched `executemany` and foreign key checks on, plus shared loader helpers (`--data`, JSONL reading, count report) for #14–#16 and a test that loads the samples twice into a throwaway `ecommerce_test` database
 - *Our take:* Adapted. We chose batched `executemany` over `LOAD DATA LOCAL INFILE` to avoid server config and a CSV step, kept foreign key checks on so a bad reference fails the load, and test in a separate database so pytest never wipes the local load
 
 **[10] Claude Opus 5.5 (Claude Code)**  
-2026-11-29, DH. Used for: #14: MongoDB loader
+2026-11-29, Donghyuk Kang. Used for: #14: MongoDB loader
 
 - *What we learned:* A loader that converts the contract's fields to Int64, Decimal128, and dates, clears with `delete_many({})`.
 - *Our take:* Adapted. We convert named fields instead of matching key names recursively, so `attributes` and `options` stay as generated, and kept the loader independent of MySQL: the tests compare IDs with the MySQL files and the cross-store checks stay in #17
 
 **[11] Claude Opus 5.5 (Claude Code)**  
-2026-11-30, RH. Used for: #7: Redis key design
+2026-11-30, Ryan Hsu. Used for: #7: Redis key design
 
 - *What we learned:* A sorted set per user with one member per product (score = last view time) gives distinct "last viewed" products in one `ZRANGE ... BYSCORE REV LIMIT` call; trimming by score and rank bounds memory; a TTL on cache-aside stock keys bounds staleness when the post-commit write is lost; sessions as hashes plus a per-user set of session IDs support cross-device logout
 - *Our take:* Adapted. The draft stored the session as a serialized value; we made it a hash. We chose 180 days for "past six months", a 300 s stock TTL, and a 30 min sliding session TTL. After review we dropped the session's cached `cart_id` (it goes stale after a checkout on another device) and the per-user session set (no use in the story), and added a TTL on `recent:` keys
 
 **[12] Claude Opus 5.5 (Claude Code)**  
-2026-11-30, RH. Used for: #8: Neo4j graph model
+2026-11-30, Ryan Hsu. Used for: #8: Neo4j graph model
 
 - *What we learned:* A co-purchase graph with `User`, `Order`, `Product`, and `Category` nodes; one `CONTAINS` edge per order item so counts match MySQL; uniqueness constraints so `MERGE` uses an index; and a Task 12 traversal that starts from the `headphones` category and counts distinct purchase orders
 - *Our take:* Kept the draft. We kept `User` and `Category` nodes (Open Question 3) for the 1.10 multi-hop questions, kept exchange orders with an `order_type` filter, and left other headphones out of the Task 12 result. After review we added `status` to `Order` so Task 12 leaves out cancelled orders, and made the nightly sync add every new product, not only ordered ones
 
 **[13] Claude Opus 5.5 (Claude Code)**  
-2026-11-30, RH. Used for: #15: Redis loader
+2026-11-30, Ryan Hsu. Used for: #15: Redis loader
 
 - *What we learned:* A loader in the shape of `loaders/mongo.py` that reduces view events to the latest view per (user, product) in Python before one `ZADD` per user, takes the 180-day cutoff from the Redis server clock, writes through non-transactional pipelines of 10k commands, clears only its own prefixes with `SCAN` + `UNLINK`, and tests in Redis DB 15 so the real keys in DB 0 are untouched
 - *Our take:* Adapted. We kept the pre-reduce over replaying every view through `ZADD` + trims, since the result is the same and it sends one command per user. Sessions are limited to Sarah's latest per device, as the key design says
 
 **[14] Claude Opus 5.5 (Claude Code)**  
-2026-11-30, RH. Used for: #16: Neo4j loader
+2026-11-30, Ryan Hsu. Used for: #16: Neo4j loader
 
 - *What we learned:* A loader in the shape of `loaders/mongo.py` that clears the graph with `CALL { DETACH DELETE } IN TRANSACTIONS` in an auto-commit session, runs the constraints file statement by statement, and loads with `UNWIND $rows ... MERGE` in 5k batches, mapping `variant_id` to `product_id` in Python
 - *Our take:* Adapted. We kept one `CONTAINS` per order item so counts match MySQL, and after review gave the tests their own throwaway Neo4j container (`ecom-neo4j-test`), like the separate MySQL test database, so `pytest` never clears the loaded graph
 
 **[15] Claude Opus 5.5 (Claude Code)**  
-2026-11-30, RH. Used for: #17: Data checks, and Tasks 1, 2, 5, 7, 12 (#18, #19, #22, #24, #29)
+2026-11-30, Ryan Hsu. Used for: #17: Data checks, and Tasks 1, 2, 5, 7, 12 (#18, #19, #22, #24, #29)
 
 - *What we learned:* A check script that measures every window from the manifest `NOW`, finds MySQL date columns through `information_schema`, and reports a store error as a FAIL instead of crashing. For the tasks: `$unionWith` to list products with 0 views in Task 5, building the Task 2 cutoff from Redis `TIME` inside `run()`, and that redis-py returns `[member, score]` pairs for `WITHSCORES`
 - *Our take:* Adapted. We let `expected_ship_date` / `expected_delivery_date` run up to 30 days past `NOW`, since they are forecasts, and flagged it against the generator contract. After review we added the cross-file rules, event values, and event shapes that the READMEs promise, with each rule as a `COUNT(*)` of violating rows and the refund amount in `Decimal`. Task 5 at 3.8 s is left for #33 rather than tuned here
 
 **[16] Claude Opus 5.5 (Claude Code)**  
-2026-12-01, DH. Used for: #23: Task 6
+2026-12-01, Donghyuk Kang. Used for: #23: Task 6
 
 - *What we learned:* One aggregation that converts hours with a time zone name (so daylight saving time is handled) and counts searches per period in one `$group`.
 - *Our take:* Adapted. We chose one row per term with a column per period. Claude suggested regenerating the data, then moving Sarah's searches closer to `NOW`, to keep the result at 9. We rejected both because we cannot control when a grader runs the queries, and documented the limitation instead
 
 **[17] Claude Opus 5.5 (Claude Code)**  
-2026-12-02, DH. Used for: #27: Tasks 10
+2026-12-02, Donghyuk Kang. Used for: #27: Tasks 10
 
 - *What we learned:* `LAG()` over Sarah's orders for the gaps between purchases
 - *Our take:* Adapted.
 
 **[18] Claude Opus 5.5 (Claude Code)**  
-2026-12-02, DH. Used for: #25, #26: Tasks 8, 9
+2026-12-02, Donghyuk Kang. Used for: #25, #26: Tasks 8, 9
 
 - *What we learned:* `JSON_ARRAYAGG` to keep one row per order with its items, which does not keep item order, so `run()` sorts them; putting the approved-payment filter in the `LEFT JOIN`'s `ON` so exchange orders stay
 - *Our take:* Adapted. We chose one row per order for Task 8, one row per returned item for Task 9 with the refund and restocking fee shown per return, and an empty refund (not 0.00) for exchanges
 
 **[19] MongoDB docs: [Time Series Indexes](https://www.mongodb.com/docs/manual/core/timeseries/timeseries-index/), [Secondary Indexes on Time Series Collections](https://www.mongodb.com/docs/manual/core/timeseries/timeseries-secondary-index/); [mongo `src/mongo/db/timeseries/README.md`](https://github.com/mongodb/mongo/blob/master/src/mongo/db/timeseries/README.md)**  
-2026-12-03, DH. Used for: #33: write cost of the time-series perf indexes (REVISIONS 22, 24, 25)
+2026-12-03, Donghyuk Kang. Used for: #33: write cost of the time-series perf indexes (REVISIONS 22, 24, 25)
 
 - *What we learned:* Time-series indexes are on bucket documents; time-field keys map to `control.min/max`, and `meta` is one value per bucket, so most event inserts leave the meta keys unchanged
 - *Our take:* Adapted. We corrected the "every event insert updates two indexes" claim in revision 25. When exactly an index entry is rewritten is not stated in the docs, so we wrote it as "may", not as certain
 
 **[20] Claude Opus 5.5 (Claude Code)**  
-2026-12-03, DH. Used for: #33: dropping the Task 3 and 5 perf indexes; cart index merge experiment
+2026-12-03, Donghyuk Kang. Used for: #33: dropping the Task 3 and 5 perf indexes; cart index merge experiment
 
 - *What we learned:* Measured that a merged `cart (status, created_at)` index needs a `SKIP_SCAN` hint to match the two separate indexes for Task 11: without it the optimizer scans all 138,008 index entries (14.0 ms vs 7.2 ms on the server)
 - *Our take:* Agreed. Kept the two cart indexes; we did not want a hint that pins the plan
 
 **[21] Claude Opus 5.5 (Claude Code)**  
-2026-12-03, DH. Used for: #31–#34: perf harness, measurements, and report
+2026-12-03, Donghyuk Kang. Used for: #31–#34: perf harness, measurements, and report
 
 - *What we learned:* The `perf` package: it records the queries each task's `run()` executes, takes the median of 3 runs, captures `EXPLAIN ANALYZE`, MongoDB `executionStats`, Neo4j `PROFILE`, and Redis command complexity, saves one JSON per task and label, and renders `perf/results.md`, `docs/queries.md`, and the runtime and work-examined charts (matplotlib). Also `python -m perf.indexes apply/drop/status` and the Task 12 Cypher rewrite.
 - *Our take:* Adapted. We set the scope (every full scan in a plan, plus Task 5), kept the perf indexes outside the init schema so the baseline can be measured again.
 
 **[22] Claude Opus 5.5 (Claude Code)**  
-2026-12-03, RH. Used for: #36, #39, #41: write-ups for 1.4, 1.8, 1.10
+2026-12-03, Ryan Hsu. Used for: #36, #39, #41: write-ups for 1.4, 1.8, 1.10
 
 - *What we learned:* Drafts of the three sections from our Redis and Neo4j READMEs, plus a MySQL version of Task 12 (nine joined tables) timed the same way as `perf` (one warm-up, median of 3): about 285 ms, against 65.3 ms for the rewritten Cypher
 - *Our take:* Adapted. We report Neo4j as about 4x faster on Task 12 at our data size, and also argue for the graph on how cost grows and how easy queries are to write. A three-hop recommendation timing from the draft was dropped because its queries are not in the repo. Guest carts and the extra Redis uses are marked as not built but potentially useful in real life production
 
 **[23] Claude Opus 5.5 (Claude Code)**  
-2026-12-04, DH. Used for: #35, #37, #38, #40: write-ups for 1.1, 1.2, 1.3, 1.5, 1.6, 1.7, 1.9
+2026-12-04, Donghyuk Kang. Used for: #35, #37, #38, #40: write-ups for 1.1, 1.2, 1.3, 1.5, 1.6, 1.7, 1.9
 
 - *What we learned:* Drafts of the sections from the design draft (`docs/design/dh.md`), REVISIONS 1–26, and the schema READMEs, plus measurements on the loaded data.
 - *Our take:* Adapted. We kept the design draft as the v1 baseline and wrote the sections from what we built.
 
 **[24] PCI SSC FAQs [1533](https://www.pcisecuritystandards.org/faqs/1533), [1091](https://www.pcisecuritystandards.org/faqs/1091), [1588](https://www.pcisecuritystandards.org/faqs/1588); [Stripe integration security guide](https://docs.stripe.com/security/guide)**  
-2026-12-04, DH. Used for: #38: payment data security in 1.7
+2026-12-04, Donghyuk Kang. Used for: #38: payment data security in 1.7
 
 - *What we learned:* Sensitive authentication data must not be stored after authorization, even encrypted; truncation keeps at most the first 6 and last 4 PAN digits; SAQ A covers merchants that embed or redirect to a provider's payment page; untokenized card intake can mean more than 300 controls
 - *Our take:* Agreed. We store only the provider token, brand, last 4, and expiry. We did not cite PCI DSS requirement numbers, because we did not check them against the standard itself
+
+**[25] Claude Opus 5.5 (Claude Code)**  
+2026-12-04, Donghyuk Kang. Used for: #44: README final and fresh-clone test
+
+- *What we learned:* A `python -m queries` runner that reuses the perf recorder to print every query a task ran with its first 10 rows; a README ordered the way a grader reads it (quick start, setup, load, run, perf, where each deliverable is), with contributor conventions moved to CONTRIBUTING; running the fresh-clone test under a separate `COMPOSE_PROJECT_NAME` so it gets empty volumes and leaves the loaded dataset alone
+- *Our take:* Adapted. We kept the runner and the README order. We kept the GUI client table, which the draft had marked optional to drop, because graders may want to look at the data directly
+
+**[26] Claude Opus 5.5 (Claude Code)**  
+2026-12-04, Donghyuk Kang. Used for: #42, #43, #45: report assembly, citations
+
+- *What we learned:* `docs/report/build.py`, which joins the section files and generates Part 2 and the Part 3 plan excerpts from the saved perf runs so the report cannot drift from the measurements; `pdf.sh` (Mermaid diagrams rendered with mermaid-cli, PDF with md-to-pdf); first drafts of the one-paragraph reading of each task's result, checked against the query output; the revision log's PR numbers, taken from the commit that first added each entry
+- *Our take:* Adapted. We checked every number in the task paragraphs against our own query output and corrected the contribution list against the commit history.
