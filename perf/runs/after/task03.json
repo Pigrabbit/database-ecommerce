@@ -1,0 +1,121 @@
+{
+  "task": 3,
+  "label": "after",
+  "measured_at": "2026-12-03T22:08:14+00:00",
+  "index_state": {
+    "idx_cart_status": true,
+    "idx_cart_created_status": true,
+    "idx_orders_user_purchase": true,
+    "products_category": true,
+    "events_user_type_ts": true
+  },
+  "runs_ms": [
+    24.145333794876933,
+    21.330666029825807,
+    23.6652500461787
+  ],
+  "median_ms": 23.6652500461787,
+  "row_count": 1337,
+  "preview": [
+    {
+      "variant_id": "7",
+      "product_id": "1",
+      "name": "Linen Summer Dress",
+      "sku": "DRS-1-CRL-M",
+      "stock_qty": "0",
+      "options": "{\"color\": \"coral\", \"size\": \"M\"}"
+    },
+    {
+      "variant_id": "25",
+      "product_id": "9",
+      "name": "Minimalist Vase",
+      "sku": "VAS-9",
+      "stock_qty": "0",
+      "options": "{}"
+    },
+    {
+      "variant_id": "136",
+      "product_id": "58",
+      "name": "The Silent Archive",
+      "sku": "FIC-58-PB",
+      "stock_qty": "0",
+      "options": "{\"format\": \"paperback\"}"
+    },
+    {
+      "variant_id": "196",
+      "product_id": "82",
+      "name": "Bamboo Slotted Spoon",
+      "sku": "UTN-82",
+      "stock_qty": "0",
+      "options": "{}"
+    },
+    {
+      "variant_id": "198",
+      "product_id": "83",
+      "name": "Packable Parka",
+      "sku": "OUT-83-WHT-L",
+      "stock_qty": "0",
+      "options": "{\"color\": \"white\", \"size\": \"L\"}"
+    },
+    {
+      "variant_id": "212",
+      "product_id": "89",
+      "name": "Satin Slip Dress",
+      "sku": "DRS-89-WHT-M",
+      "stock_qty": "0",
+      "options": "{\"color\": \"white\", \"size\": \"M\"}"
+    },
+    {
+      "variant_id": "335",
+      "product_id": "142",
+      "name": "Smocked Midi Dress",
+      "sku": "DRS-142-SAG-M",
+      "stock_qty": "0",
+      "options": "{\"color\": \"sage\", \"size\": \"M\"}"
+    },
+    {
+      "variant_id": "349",
+      "product_id": "148",
+      "name": "The Glass Lighthouse",
+      "sku": "FIC-148-PB",
+      "stock_qty": "0",
+      "options": "{\"format\": \"paperback\"}"
+    },
+    {
+      "variant_id": "353",
+      "product_id": "150",
+      "name": "Pleated Shift Dress",
+      "sku": "DRS-150-NVY-XS",
+      "stock_qty": "0",
+      "options": "{\"color\": \"navy\", \"size\": \"XS\"}"
+    },
+    {
+      "variant_id": "416",
+      "product_id": "171",
+      "name": "Velvet Slip Dress",
+      "sku": "DRS-171-CBT-S",
+      "stock_qty": "0",
+      "options": "{\"color\": \"cobalt\", \"size\": \"S\"}"
+    }
+  ],
+  "queries": [
+    {
+      "store": "MySQL",
+      "language": "sql",
+      "source": "SELECT v.variant_id, v.product_id, p.name, v.sku, v.stock_qty\nFROM product_variant v\nJOIN product p ON p.product_id = v.product_id\nWHERE v.stock_qty < 5\nORDER BY v.stock_qty, v.variant_id",
+      "plan": "-> Nested loop inner join  (cost=3643 rows=12771) (actual time=2.64..4.07 rows=1337 loops=1)\n    -> Sort: v.stock_qty, v.variant_id  (cost=1301 rows=12771) (actual time=2.63..2.68 rows=1337 loops=1)\n        -> Filter: (v.stock_qty < 5)  (cost=1301 rows=12771) (actual time=0.0337..2.44 rows=1337 loops=1)\n            -> Table scan on v  (cost=1301 rows=12771) (actual time=0.0305..1.98 rows=13467 loops=1)\n    -> Single-row index lookup on p using PRIMARY (product_id=v.product_id)  (cost=0.25 rows=1) (actual time=828e-6..861e-6 rows=1 loops=1337)\n",
+      "full_scan": true,
+      "examined": 14804,
+      "examined_unit": "rows read"
+    },
+    {
+      "store": "MongoDB",
+      "language": "javascript",
+      "source": "db.products.find({\"_id\": {\"$in\": [1, 2, 4, 6, 9, … 1,141 more]}}, {\"variants.variant_id\": 1, \"variants.options\": 1})",
+      "plan": "{\n  \"explainVersion\": \"1\",\n  \"queryPlanner\": {\n    \"namespace\": \"ecommerce.products\",\n    \"parsedQuery\": {\n      \"_id\": {\n        \"$in\": [1, 2, 4, 6, 9, … 1,141 more]\n      }\n    },\n    \"indexFilterSet\": false,\n    \"queryHash\": \"28A25309\",\n    \"optimizationTimeMillis\": 0,\n    \"maxIndexedOrSolutionsReached\": false,\n    \"maxIndexedAndSolutionsReached\": false,\n    \"maxScansToExplodeReached\": false,\n    \"prunedSimilarIndexes\": false,\n    \"winningPlan\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_DEFAULT\",\n      \"transformBy\": {\n        \"variants.variant_id\": 1,\n        \"variants.options\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"keyPattern\": {\n            \"_id\": 1\n          },\n          \"indexName\": \"_id_\",\n          \"isMultiKey\": false,\n          \"isUnique\": true,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"_id\": [\"[1, 1]\", \"[2, 2]\", \"[4, 4]\", \"[6, 6]\", \"[9, 9]\", … 1,141 more]\n          }\n        }\n      }\n    }\n  },\n  \"executionStats\": {\n    \"executionSuccess\": true,\n    \"nReturned\": 1146,\n    \"executionTimeMillis\": 3,\n    \"totalKeysExamined\": 2039,\n    \"totalDocsExamined\": 1146,\n    \"executionStages\": {\n      \"isCached\": false,\n      \"stage\": \"PROJECTION_DEFAULT\",\n      \"nReturned\": 1146,\n      \"executionTimeMillisEstimate\": 2,\n      \"works\": 2040,\n      \"advanced\": 1146,\n      \"needTime\": 893,\n      \"needYield\": 0,\n      \"saveState\": 0,\n      \"restoreState\": 0,\n      \"isEOF\": 1,\n      \"transformBy\": {\n        \"variants.variant_id\": 1,\n        \"variants.options\": 1\n      },\n      \"inputStage\": {\n        \"stage\": \"FETCH\",\n        \"nReturned\": 1146,\n        \"executionTimeMillisEstimate\": 2,\n        \"works\": 2040,\n        \"advanced\": 1146,\n        \"needTime\": 893,\n        \"needYield\": 0,\n        \"saveState\": 0,\n        \"restoreState\": 0,\n        \"isEOF\": 1,\n        \"docsExamined\": 1146,\n        \"alreadyHasObj\": 0,\n        \"inputStage\": {\n          \"stage\": \"IXSCAN\",\n          \"nReturned\": 1146,\n          \"executionTimeMillisEstimate\": 2,\n          \"works\": 2040,\n          \"advanced\": 1146,\n          \"needTime\": 893,\n          \"needYield\": 0,\n          \"saveState\": 0,\n          \"restoreState\": 0,\n          \"isEOF\": 1,\n          \"keyPattern\": {\n            \"_id\": 1\n          },\n          \"indexName\": \"_id_\",\n          \"isMultiKey\": false,\n          \"isUnique\": true,\n          \"isSparse\": false,\n          \"isPartial\": false,\n          \"indexVersion\": 2,\n          \"direction\": \"forward\",\n          \"indexBounds\": {\n            \"_id\": [\"[1, 1]\", \"[2, 2]\", \"[4, 4]\", \"[6, 6]\", \"[9, 9]\", … 1,141 more]\n          },\n          \"keysExamined\": 2039,\n          \"seeks\": 894,\n          \"dupsTested\": 0,\n          \"dupsDropped\": 0\n        }\n      }\n    }\n  },\n  \"ok\": 1.0\n}",
+      "full_scan": false,
+      "examined": 1146,
+      "examined_unit": "docs examined"
+    }
+  ]
+}

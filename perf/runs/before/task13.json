@@ -1,0 +1,92 @@
+{
+  "task": 13,
+  "label": "before",
+  "measured_at": "2026-12-03T22:08:10+00:00",
+  "index_state": {
+    "idx_cart_status": false,
+    "idx_cart_created_status": false,
+    "idx_orders_user_purchase": false,
+    "products_category": false,
+    "events_user_type_ts": false
+  },
+  "runs_ms": [
+    83.28991592861712,
+    81.8424578756094,
+    80.5274578742683
+  ],
+  "median_ms": 81.8424578756094,
+  "row_count": 11000,
+  "preview": [
+    {
+      "user_id": "1",
+      "purchase_count": "6",
+      "last_purchase_at": "2026-11-27 18:50:00",
+      "days_since_last_purchase": "6"
+    },
+    {
+      "user_id": "2",
+      "purchase_count": "8",
+      "last_purchase_at": "2026-11-02 10:41:33",
+      "days_since_last_purchase": "31"
+    },
+    {
+      "user_id": "3",
+      "purchase_count": "4",
+      "last_purchase_at": "2026-10-12 11:12:00",
+      "days_since_last_purchase": "52"
+    },
+    {
+      "user_id": "4",
+      "purchase_count": "3",
+      "last_purchase_at": "2026-10-25 00:45:52",
+      "days_since_last_purchase": "39"
+    },
+    {
+      "user_id": "5",
+      "purchase_count": "7",
+      "last_purchase_at": "2026-11-24 19:22:42",
+      "days_since_last_purchase": "9"
+    },
+    {
+      "user_id": "6",
+      "purchase_count": "1",
+      "last_purchase_at": "2026-09-21 09:32:59",
+      "days_since_last_purchase": "73"
+    },
+    {
+      "user_id": "7",
+      "purchase_count": "7",
+      "last_purchase_at": "2026-11-18 01:12:57",
+      "days_since_last_purchase": "15"
+    },
+    {
+      "user_id": "8",
+      "purchase_count": "9",
+      "last_purchase_at": "2026-11-30 12:21:08",
+      "days_since_last_purchase": "3"
+    },
+    {
+      "user_id": "9",
+      "purchase_count": "6",
+      "last_purchase_at": "2026-11-26 13:07:06",
+      "days_since_last_purchase": "7"
+    },
+    {
+      "user_id": "10",
+      "purchase_count": "0",
+      "last_purchase_at": "",
+      "days_since_last_purchase": ""
+    }
+  ],
+  "queries": [
+    {
+      "store": "MySQL",
+      "language": "sql",
+      "source": "SELECT u.user_id,\n       COUNT(o.order_id)                            AS purchase_count,\n       MAX(o.ordered_at)                            AS last_purchase_at,\n       TIMESTAMPDIFF(DAY, MAX(o.ordered_at), NOW()) AS days_since_last_purchase\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.user_id\n                  AND o.order_type = 'PURCHASE'\n                  AND o.status <> 'CANCELLED'\nGROUP BY u.user_id\nORDER BY u.user_id",
+      "plan": "-> Group aggregate: max(o.ordered_at), count(o.order_id), max(o.ordered_at)  (cost=54287 rows=10715) (actual time=0.059..72.8 rows=11000 loops=1)\n    -> Nested loop left join  (cost=42470 rows=118168) (actual time=0.0466..67.5 rows=108611 loops=1)\n        -> Covering index scan on u using PRIMARY  (cost=1112 rows=10715) (actual time=0.0366..0.632 rows=11000 loops=1)\n        -> Filter: ((o.order_type = 'PURCHASE') and (o.`status` <> 'CANCELLED'))  (cost=2.76 rows=11) (actual time=0.0036..0.00578 rows=9.8 loops=11000)\n            -> Index lookup on o using fk_orders_user (user_id=u.user_id)  (cost=2.76 rows=11) (actual time=0.00349..0.00502 rows=10.2 loops=11000)\n",
+      "full_scan": true,
+      "examined": 123200,
+      "examined_unit": "rows read"
+    }
+  ]
+}

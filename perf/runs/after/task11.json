@@ -1,0 +1,40 @@
+{
+  "task": 11,
+  "label": "after",
+  "measured_at": "2026-12-03T22:08:15+00:00",
+  "index_state": {
+    "idx_cart_status": true,
+    "idx_cart_created_status": true,
+    "idx_orders_user_purchase": true,
+    "products_category": true,
+    "events_user_type_ts": true
+  },
+  "runs_ms": [
+    12.177249882370234,
+    12.202834011986852,
+    12.171542039141059
+  ],
+  "median_ms": 12.177249882370234,
+  "row_count": 1,
+  "preview": [
+    {
+      "carts_created": "28319",
+      "converted": "20900",
+      "abandoned": "4835",
+      "active": "2584",
+      "never_converted": "7419",
+      "pct_never_converted": "26.20"
+    }
+  ],
+  "queries": [
+    {
+      "store": "MySQL",
+      "language": "sql",
+      "source": "SELECT COUNT(*)                                                              AS carts_created,\n       COUNT(CASE WHEN status = 'CONVERTED' THEN 1 END)                      AS converted,\n       COUNT(CASE WHEN status = 'ABANDONED' THEN 1 END)                      AS abandoned,\n       COUNT(CASE WHEN status = 'ACTIVE' THEN 1 END)                         AS active,\n       COUNT(CASE WHEN status <> 'CONVERTED' THEN 1 END)                     AS never_converted,\n       ROUND(100 * COUNT(CASE WHEN status <> 'CONVERTED' THEN 1 END) / NULLIF(COUNT(*), 0), 2) AS pct_never_converted\nFROM cart\nWHERE created_at >= NOW() - INTERVAL 30 DAY",
+      "plan": "-> Aggregate: count(0), count((case when (cart.`status` <> 'CONVERTED') then 1 end)), count(0), count((case when (cart.`status` = 'CONVERTED') then 1 end)), count((case when (cart.`status` = 'ABANDONED') then 1 end)), count((case when (cart.`status` = 'ACTIVE') then 1 end)), count((case when (cart.`status` <> 'CONVERTED') then 1 end))  (cost=16580 rows=1) (actual time=7.08..7.08 rows=1 loops=1)\n    -> Filter: (cart.created_at >= <cache>((now() - interval 30 day)))  (cost=11085 rows=54950) (actual time=0.14..2.16 rows=28319 loops=1)\n        -> Covering index range scan on cart using idx_cart_created_status over ('2026-11-03 22:08:15' <= created_at)  (cost=11085 rows=54950) (actual time=0.139..1.34 rows=28319 loops=1)\n",
+      "full_scan": false,
+      "examined": 28319,
+      "examined_unit": "rows read"
+    }
+  ]
+}
