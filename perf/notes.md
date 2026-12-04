@@ -2,6 +2,23 @@
 
 Hand-written notes, inserted under each task in `perf/results.md` by `python -m perf`. Indexes are in `schema/mysql/perf-indexes.sql` and `schema/mongo/perf-indexes.json`; the baseline has only primary keys, unique keys, and the indexes InnoDB creates for foreign keys.
 
+## Workload classification
+
+A plain OLTP/OLAP split leaves four or five tasks on the boundary, so the tasks are sorted on two axes: does the query touch one entity (Sarah, one product) or scan a whole table, and is the result for an end user's screen or for internal use (operations, analytics, recommendations)?
+
+| Class | Tasks | In a real application |
+|---|---|---|
+| OLTP: one entity, on a user's screen, in real time | 1 (fashion category page), 2 (recently viewed widget), 4 (filtered search), 8 (order history), 9 (return history) | Served from indexes on the primary database. Task 1 would be paginated; Task 4 is often served by a search engine. |
+| Operational: current state over the whole table, back office | 3 (variants with fewer than 5 in stock), 7 (active carts with devices, quantities, and totals) | Not OLAP (no history is aggregated) and not OLTP (not one user). Runs on a read replica: inventory alerts, merchandising dashboards, cart monitoring and abandoned-cart campaigns. |
+| OLAP: aggregate the full history | 5 (views per product), 11 (abandoned-cart rate over 30 days), 13 (days since each user's last purchase and order count) | Popularity reports, funnel KPIs, RFM segments and CRM batches. Belongs in a warehouse, a batch job, or a rollup table refreshed on a schedule. |
+| Per-user analytics, or computed offline and served online | 6 (Sarah's searches by frequency and time of day), 10 (Sarah's average days between purchases), 12 (top 3 products bought with headphones) | Aggregation like OLAP, but scoped to one user so the cost is OLTP-sized; used for repurchase reminders and personalization. Task 12 is a recommendation: compute it in a batch, then serve the result on the product page ("frequently bought together"). |
+
+How this guided the indexes:
+
+- OLTP tasks get indexes, because they run on every page view and the index pays for itself.
+- Operational tasks do not get an index on a hot write column. If low stock had to be fast on Task 3, a counter or rollup kept by the stock writes would be the alternative.
+- OLAP tasks are better to be answered with rollups or precomputation rather than more indexes. In production, a Redis counter per product, synced to the database periodically, or a scheduled rollup would serve it. (Task 5)
+
 ## Task 1
 
 `products_category {category: 1, _id: 1}` lets the find read only the fashion products (1,680 index keys and documents instead of all 5,500), already in `_id` order for the sort. Before, the planner walked the whole `_id_` index for the sort and filtered every document.
