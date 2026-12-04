@@ -62,24 +62,49 @@ Design decisions:
 ```cypher
 MATCH (:Category {name: 'headphones'})<-[:IN_CATEGORY]-(:Product)<-[:CONTAINS]-(o:Order {order_type: 'PURCHASE'})
 WHERE o.status <> 'CANCELLED'
-MATCH (o)-[:CONTAINS]->(p:Product)-[:IN_CATEGORY]->(c:Category)
+WITH DISTINCT o
+MATCH (o)-[:CONTAINS]->(p:Product)
+WITH p, count(DISTINCT o) AS orders
+MATCH (p)-[:IN_CATEGORY]->(c:Category)
 WHERE c.name <> 'headphones'
-RETURN p.product_id AS product_id, p.name AS name, c.name AS category, count(DISTINCT o) AS orders
+RETURN p.product_id AS product_id, p.name AS name, c.name AS category, orders
 ORDER BY orders DESC, product_id
 LIMIT 3
 ```
 
-The query reads like the question: start at headphones, walk to the orders that contain them, then out to the other products in those orders. The SQL equivalent joins nine table references. Both return the same top 3: Halo Waterproof Speaker (12,841 orders), *Designing Data Systems* (9,584), and another Halo Waterproof Speaker (5,428).
+The query reads like the question: start at headphones, walk to the orders that contain them, then out to the other products in those orders. It counts orders per product before it looks up each product's category, so `IN_CATEGORY` is expanded once for each of about 4,600 products instead of once for each of 143,955 order-product rows (Revision 23: 2.55M → 491k db hits, same result).
+
+The SQL equivalent joins nine table references:
+
+```sql
+SELECT p2.product_id, p2.name, c2.name AS category, COUNT(DISTINCT o.order_id) AS orders
+FROM category c1
+JOIN product p1 ON p1.category_id = c1.category_id
+JOIN product_variant v1 ON v1.product_id = p1.product_id
+JOIN order_item i1 ON i1.variant_id = v1.variant_id
+JOIN orders o ON o.order_id = i1.order_id
+JOIN order_item i2 ON i2.order_id = o.order_id
+JOIN product_variant v2 ON v2.variant_id = i2.variant_id
+JOIN product p2 ON p2.product_id = v2.product_id
+JOIN category c2 ON c2.category_id = p2.category_id
+WHERE c1.name = 'headphones' AND c2.name <> 'headphones'
+  AND o.order_type = 'PURCHASE' AND o.status <> 'CANCELLED'
+GROUP BY p2.product_id, p2.name, c2.name
+ORDER BY orders DESC, p2.product_id
+LIMIT 3;
+```
+
+Both return the same top 3: Halo Waterproof Speaker (12,841 orders), *Designing Data Systems* (9,584), and another Halo Waterproof Speaker (5,428).
 
 ## What we measured, honestly
 
-Warm runs on one laptop, local Docker, before any tuning (#34):
+Measured as in Part 3 ([`perf/results.md`](../../perf/results.md)): one warm-up run, then the median of 3, on one laptop with local Docker (seed 53001, scale 1.0). The Neo4j numbers are from `python -m perf`. The MySQL query above was timed the same way, with the Part 3 indexes applied. Its plan uses none of them: every join is a primary-key, unique-key, or foreign-key lookup.
 
 | Query | Neo4j (Cypher) | MySQL (joins) |
 |---|---:|---:|
-| Task 12, co-purchased with headphones | 0.45–0.7 s | 0.67–0.99 s |
-| Recommendations for Sarah (3 hops through similar users) | 0.24–0.57 s | 0.05–0.23 s |
+| Task 12, original Cypher (before Revision 23) | 209.8 ms | n/a |
+| Task 12, current Cypher / SQL above | 65.3 ms | about 285 ms |
 
-At our size (112k orders), **MySQL keeps up**. The tables fit in memory and the `(order_id, variant_id)` index covers the self-join. Task 12 is also a broad question. Headphones are 835 of 5,500 products and appear in about a third of purchase orders (36,561 of 107,799), so both stores have to read a large part of `order_item` either way.
+At our size (112k orders), **Neo4j is about 4x faster on Task 12**, though both finish well under a second. The tables fit in memory and the `(order_id, variant_id)` index covers the self-join. Task 12 is also a broad question. Headphones are 835 of 5,500 products and appear in about a third of purchase orders (36,561 of 107,799), so both stores have to read a large part of `order_item` either way. Most of Neo4j's lead came from writing the query to aggregate before expanding (209.8 → 65.3 ms), not from the storage model alone.
 
 The graph's advantage is in how cost grows. A traversal from one user or product touches only that node's neighborhood. A join's cost grows with the tables, and it grows multiplicatively with each added hop. The graph also wins on how easy the queries are to write: patterns of any depth read as the question, and adding a hop adds one arrow instead of two joins. So we use Neo4j for the questions that are about relationships (Task 12 and recommendations), and MySQL stays the source of truth.
