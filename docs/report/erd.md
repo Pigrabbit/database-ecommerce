@@ -1,4 +1,4 @@
-# ERD: MySQL
+# 1.2 ERD: MySQL
 
 Crow's foot ERD of the relational part of the design. It matches [`schema/mysql/schema.sql`](../../schema/mysql/schema.sql) table by table and column by column.
 
@@ -347,5 +347,5 @@ Fixed in the DDL as `ENUM`. The generator contract (#10) uses these exact values
 - Composite keys: `cart_item` PK `(cart_id, variant_id)`, `shipment_item` PK `(shipment_id, order_item_id)`. Unique `order_item (order_id, variant_id)` and `return_item (return_id, order_item_id)`.
 - CHECK constraints: quantities `> 0`; `stock_qty`, prices, fees, and amounts `>= 0`; rates between 0 and 1; `orders.total = subtotal + tax_amount + shipping_fee`; `cart_id` is set exactly when `order_type = PURCHASE`; `shipment.expected_ship_date <= expected_delivery_date`; `shipping_option.min_days <= max_days`; `exchange_order_id` only on `EXCHANGE` returns; a notification has exactly one of `order_id` / `return_id`.
 - Foreign keys use the default `RESTRICT`. Nothing cascades, so orders, payments, and their history cannot be deleted by accident.
-- Indexes: only the PK, the unique keys, and the index InnoDB creates on its own for each foreign key column. Indexes for specific queries are added in #33, so every task has a baseline to compare against.
+- Indexes in `schema.sql`: only the PK, the unique keys, and the index InnoDB creates on its own for each foreign key column. Three query indexes from the performance evaluation live in [`schema/mysql/perf-indexes.sql`](../../schema/mysql/perf-indexes.sql), so the baseline can be measured again: `cart (status)` for Task 7, `cart (created_at, status)` for Task 11, and `orders (user_id, order_type, status, ordered_at)` for Tasks 10 and 13 (REVISIONS 21, 24).
 - Enforced by the app, not the DDL (rules across rows, which `CHECK` cannot express): one `ACTIVE` cart per user; `orders.tax_amount` = sum of `order_item.tax_amount`; per order item, the sum of `shipment_item.quantity` ≤ `order_item.quantity`.
