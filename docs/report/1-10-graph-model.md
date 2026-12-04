@@ -72,7 +72,7 @@ ORDER BY orders DESC, product_id
 LIMIT 3
 ```
 
-The query reads like the question: start at headphones, walk to the orders that contain them, then out to the other products in those orders. It counts orders per product before it looks up each product's category, so `IN_CATEGORY` is expanded once for each of about 4,600 products instead of once for each of 143,955 order-product rows (Revision 23: 2.55M → 491k db hits, same result).
+The query reads like the question: start at headphones, walk to the orders that contain them, then out to the other products in those orders. It counts orders per product before it looks up any category. The planner then sorts the 5,403 counts and follows `IN_CATEGORY` from the top down, stopping once it has 3 products outside headphones: 3 lookups (12 db hits), where the original query followed it for each of 143,955 order-product rows (1.6M db hits). In total, 2.55M → 491k db hits for the same result (Revisions 23 and 26).
 
 The SQL equivalent joins nine table references:
 
